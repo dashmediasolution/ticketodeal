@@ -59,7 +59,7 @@ export default function HomeClient() {
                 {/* CTA */}
                 <div className="mt-3 sm:mt-5">
                     <Link
-                        href="/search-results"
+                        href="/search-results?tripType=oneway&segments=%5B%7B%22from%22%3A%22DEL%22%2C%22to%22%3A%22DXB%22%2C%22departure%22%3A%222026-12-05%22%7D%5D&adults=1&children=0&infants=0&travelClass=Economy"
                         className="inline-flex h-9 items-center justify-center rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md shadow-orange-200/60 transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
                     >
                         Search Flights

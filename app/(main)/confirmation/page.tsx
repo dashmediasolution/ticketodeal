@@ -129,7 +129,7 @@ export default function PaymentPage() {
       const storedData = sessionStorage.getItem("bookingReviewData");
 
       if (!storedData) {
-        router.replace("/search-results");
+        router.replace("/search-results?tripType=oneway&segments=%5B%7B%22from%22%3A%22DEL%22%2C%22to%22%3A%22DXB%22%2C%22departure%22%3A%222026-12-05%22%7D%5D&adults=1&children=0&infants=0&travelClass=Economy");
         return;
       }
 
@@ -140,7 +140,7 @@ export default function PaymentPage() {
         !Array.isArray(parsedData.travelers) ||
         parsedData.travelers.length === 0
       ) {
-        router.replace("/search-results");
+        router.replace("/search-results?tripType=oneway&segments=%5B%7B%22from%22%3A%22DEL%22%2C%22to%22%3A%22DXB%22%2C%22departure%22%3A%222026-12-05%22%7D%5D&adults=1&children=0&infants=0&travelClass=Economy");
         return;
       }
 
@@ -466,67 +466,65 @@ const handleProceedToPay = async () => {
           </div>
         </div>
 
-       {/* Progress Stepper */}
-<div className="mx-auto mb-6 w-full max-w-3xl px-2 sm:px-3">
-    <div className="flex items-center justify-between gap-1 rounded-full border border-orange-100 bg-white px-2 py-1.5 shadow-sm sm:gap-2 sm:px-3">
+ {/* Progress Stepper */}
+<div className="mx-auto mb-6 w-full max-w-3xl px-3 sm:px-4">
+    <div className="flex w-full items-center rounded-full border border-orange-100 bg-white px-2 py-2 shadow-sm sm:px-4 sm:py-2.5">
 
         {/* Step 1 - Search */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-7 sm:w-7">
-                <Check size={13} strokeWidth={2.5} />
+        <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
             </div>
-            <span className="text-[10px] font-medium text-slate-700 sm:text-xs">
+            <span className="hidden text-xs font-medium text-slate-700 sm:block">
                 Search
             </span>
         </div>
 
-        <div className="h-px min-w-2 flex-1 bg-[#E87536]/40 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
 
         {/* Step 2 - Select */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-7 sm:w-7">
-                <Check size={13} strokeWidth={2.5} />
+        <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
             </div>
-            <span className="text-[10px] font-medium text-slate-700 sm:text-xs">
+            <span className="hidden text-xs font-medium text-slate-700 sm:block">
                 Select
             </span>
         </div>
 
-        <div className="h-px min-w-2 flex-1 bg-[#E87536]/40 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
 
-        {/* Step 3 - Your trip */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-7 sm:w-7">
-                <Check size={13} strokeWidth={2.5} />
+        {/* Step 3 - Your Trip */}
+        <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
             </div>
-            <span className="hidden text-[10px] font-medium text-slate-700 min-[380px]:block sm:text-xs">
-                Your trip
+            <span className="hidden whitespace-nowrap text-xs font-medium text-slate-700 sm:block">
+                Your Trip
             </span>
         </div>
 
-        <div className="h-px min-w-2 flex-1 bg-[#E87536]/40 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
 
-        {/* Step 4 - Active */}
-            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-7 sm:w-7">
-                <Check size={13} strokeWidth={2.5} />
+        {/* Step 4 - Review Details */}
+        <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
             </div>
-            <span className="hidden text-[10px] font-medium text-slate-700 min-[380px]:block sm:text-xs">
-                review Details
+            <span className="hidden whitespace-nowrap text-xs font-medium text-slate-700 sm:block">
+                Review Details
             </span>
         </div>
-    
 
-        <div className="h-px min-w-2 flex-1 bg-slate-200 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-slate-200 sm:mx-3" />
 
-        {/* Step 5 - Confirm */}
-         <div className="flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-1.5 py-1 sm:gap-1.5 sm:px-2.5">
-            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E87536] text-[10px] font-bold text-white sm:h-6 sm:w-6">
+        {/* Step 5 - Active Confirmation */}
+        <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-1.5 py-1 sm:gap-2 sm:px-3">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-[10px] font-bold text-white sm:h-7 sm:w-7">
                 5
             </div>
-            <span className="text-[10px] font-semibold whitespace-nowrap text-white sm:text-xs">
-                <span className="sm:hidden">Confirmation</span>
-                <span className="hidden sm:inline">Confirm Booking</span>
+            <span className="hidden  md:inline whitespace-nowrap text-[10px] font-semibold text-white sm:text-xs">
+                 <span>Confirmation</span>
             </span>
         </div>
 
@@ -626,7 +624,7 @@ const handleProceedToPay = async () => {
                             <div className="h-2 w-2 rounded-full border-2 border-orange-500" />
 
                             <div className="relative h-px flex-1 bg-gray-300">
-                              <Plane className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rotate-90 bg-white text-orange-500" />
+                              <Plane className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2   bg-white text-orange-500" />
                             </div>
 
                             <div className="h-2 w-2 rounded-full bg-orange-500" />
@@ -890,8 +888,8 @@ const handleProceedToPay = async () => {
               <button
                 onClick={handleProceedToPay}
                 disabled={processing}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-sm font-bold text-gray-900 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
-                style={{ backgroundColor: ORANGE }}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-sm font-bold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+                style={{ backgroundColor: "#E87536"}}
               >
                 {processing ? (
                   <>

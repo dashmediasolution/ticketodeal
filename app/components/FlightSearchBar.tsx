@@ -654,16 +654,14 @@ export default function FlightSearchBar({
                 </div>
 
                 <Popover>
-                    <PopoverTrigger>
-                        <button
-                            type="button"
-                            className="flex items-center gap-2 text-xs text-slate-600 transition-colors hover:text-[#e77b3b]"
-                        >
-                            <Users size={14} />
-                            {totalTravelers} Traveler
-                            {totalTravelers > 1 ? "s" : ""}
-                            <ChevronDown size={13} />
-                        </button>
+                    <PopoverTrigger
+                        type="button"
+                        className="flex items-center gap-2 text-xs text-slate-600 transition-colors hover:text-[#e77b3b]"
+                    >
+                        <Users size={14} />
+                        {totalTravelers} Traveler
+                        {totalTravelers > 1 ? "s" : ""}
+                        <ChevronDown size={13} />
                     </PopoverTrigger>
 
                     <PopoverContent
@@ -718,85 +716,85 @@ export default function FlightSearchBar({
                                     </div>
                                 </div>
                             ))}
-{children > 0 && (
-    <div className="space-y-2 border-t pt-3">
-        <p className="text-sm font-semibold text-slate-800">
-            Children's ages at departure
-        </p>
+                            {children > 0 && (
+                                <div className="space-y-2 border-t pt-3">
+                                    <p className="text-sm font-semibold text-slate-800">
+                                        Children's ages at departure
+                                    </p>
 
-        {childAges.map((age, index) => (
-            <div
-                key={`child-${index}`}
-                className="flex items-center justify-between"
-            >
-                <label className="text-xs text-slate-600">
-                    Child {index + 1}
-                </label>
+                                    {childAges.map((age, index) => (
+                                        <div
+                                            key={`child-${index}`}
+                                            className="flex items-center justify-between"
+                                        >
+                                            <label className="text-xs text-slate-600">
+                                                Child {index + 1}
+                                            </label>
 
-                <select
-                    value={age}
-                    onChange={(e) => {
-                        const value = Number(e.target.value);
+                                            <select
+                                                value={age}
+                                                onChange={(e) => {
+                                                    const value = Number(e.target.value);
 
-                        setChildAges((prev) =>
-                            prev.map((item, i) =>
-                                i === index ? value : item
-                            )
-                        );
-                    }}
-                    className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-sm"
-                >
-                    {Array.from({ length: 10 }, (_, i) => i + 2).map(
-                        (value) => (
-                            <option key={value} value={value}>
-                                {value} years
-                            </option>
-                        )
-                    )}
-                </select>
-            </div>
-        ))}
-    </div>
-)}
+                                                    setChildAges((prev) =>
+                                                        prev.map((item, i) =>
+                                                            i === index ? value : item
+                                                        )
+                                                    );
+                                                }}
+                                                className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-sm"
+                                            >
+                                                {Array.from({ length: 10 }, (_, i) => i + 2).map(
+                                                    (value) => (
+                                                        <option key={value} value={value}>
+                                                            {value} years
+                                                        </option>
+                                                    )
+                                                )}
+                                            </select>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
 
-{infants > 0 && (
-    <div className="space-y-2 border-t pt-3">
-        <p className="text-sm font-semibold text-slate-800">
-            Infants' ages at departure
-        </p>
+                            {infants > 0 && (
+                                <div className="space-y-2 border-t pt-3">
+                                    <p className="text-sm font-semibold text-slate-800">
+                                        Infants' ages at departure
+                                    </p>
 
-        {infantAges.map((age, index) => (
-            <div
-                key={`infant-${index}`}
-                className="flex items-center justify-between"
-            >
-                <label className="text-xs text-slate-600">
-                    Infant {index + 1}
-                </label>
+                                    {infantAges.map((age, index) => (
+                                        <div
+                                            key={`infant-${index}`}
+                                            className="flex items-center justify-between"
+                                        >
+                                            <label className="text-xs text-slate-600">
+                                                Infant {index + 1}
+                                            </label>
 
-                <select
-                    value={age}
-                    onChange={(e) => {
-                        const value = Number(e.target.value);
+                                            <select
+                                                value={age}
+                                                onChange={(e) => {
+                                                    const value = Number(e.target.value);
 
-                        setInfantAges((prev) =>
-                            prev.map((item, i) =>
-                                i === index ? value : item
-                            )
-                        );
-                    }}
-                    className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-sm"
-                >
-                    {[0, 1].map((value) => (
-                        <option key={value} value={value}>
-                            {value} {value === 1 ? "year" : "years"}
-                        </option>
-                    ))}
-                </select>
-            </div>
-        ))}
-    </div>
-)}
+                                                    setInfantAges((prev) =>
+                                                        prev.map((item, i) =>
+                                                            i === index ? value : item
+                                                        )
+                                                    );
+                                                }}
+                                                className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-sm"
+                                            >
+                                                {[0, 1].map((value) => (
+                                                    <option key={value} value={value}>
+                                                        {value} {value === 1 ? "year" : "years"}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                             <div className="border-t pt-3">
                                 <label className="mb-2 block text-sm font-medium text-slate-800">
                                     Travel Class
@@ -865,26 +863,20 @@ export default function FlightSearchBar({
                         </div>
 
                         <Popover>
-                            <PopoverTrigger>
-                                <button
-                                    type="button"
-                                    className="flex h-[58px] w-full min-w-0 flex-col items-start justify-center rounded-lg border border-slate-300 px-3 text-left transition-colors hover:border-[#e77b3b]"
-                                >
-                                    <span className="text-[10px] text-slate-500">
-                                        Departure
-                                    </span>
+                            <PopoverTrigger
+                                type="button"
+                                className="flex h-[58px] w-full min-w-0 flex-col items-start justify-center rounded-lg border border-slate-300 px-3 text-left transition-colors hover:border-[#e77b3b]"
+                            >
+                                <span className="text-[10px] text-slate-500">
+                                    Departure
+                                </span>
 
-                                    <span className="text-xs font-semibold text-slate-800">
-                                        {segment.departure
-                                            ? format(
-                                                segment.departure,
-                                                "dd/MM/yyyy"
-                                            )
-                                            : "Select date"}
-                                    </span>
-                                </button>
+                                <span className="text-xs font-semibold text-slate-800">
+                                    {segment.departure
+                                        ? format(segment.departure, "dd/MM/yyyy")
+                                        : "Select date"}
+                                </span>
                             </PopoverTrigger>
-
                             <PopoverContent
                                 align="start"
                                 className="z-[110] w-auto p-0"
@@ -917,21 +909,19 @@ export default function FlightSearchBar({
 
                         {tripType === "roundtrip" && index === 0 && (
                             <Popover>
-                                <PopoverTrigger>
-                                    <button
-                                        type="button"
-                                        className="flex h-[58px] w-full min-w-0 flex-col items-start justify-center rounded-lg border border-slate-300 px-3 text-left transition-colors hover:border-[#e77b3b]"
-                                    >
-                                        <span className="text-[10px] text-slate-500">
-                                            Return
-                                        </span>
+                                <PopoverTrigger
+                                    type="button"
+                                    className="flex h-[58px] w-full min-w-0 flex-col items-start justify-center rounded-lg border border-slate-300 px-3 text-left transition-colors hover:border-[#e77b3b]"
+                                >
+                                    <span className="text-[10px] text-slate-500">
+                                        Return
+                                    </span>
 
-                                        <span className="text-xs font-semibold text-slate-800">
-                                            {returnDate
-                                                ? format(returnDate, "dd/MM/yyyy")
-                                                : "Select date"}
-                                        </span>
-                                    </button>
+                                    <span className="text-xs font-semibold text-slate-800">
+                                        {returnDate
+                                            ? format(returnDate, "dd/MM/yyyy")
+                                            : "Select date"}
+                                    </span>
                                 </PopoverTrigger>
 
                                 <PopoverContent

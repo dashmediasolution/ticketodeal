@@ -130,15 +130,13 @@ function NavbarContent() {
 
           {/* Mobile Hamburger Menu */}
           <Sheet>
-            <SheetTrigger  >
-              <button
-                type="button"
-                aria-label="Open navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F1E3DC] bg-white text-[#10234B] transition-all active:scale-95 hover:border-[#E87536] hover:bg-[#FFF0E7] hover:text-[#E87536]"
-              >
-                <Menu size={22} strokeWidth={2.2} />
-              </button>
-            </SheetTrigger>
+            <SheetTrigger
+        type="button"
+        aria-label="Open navigation menu"
+        className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F1E3DC] bg-white text-[#10234B] transition-all active:scale-95 hover:border-[#E87536] hover:bg-[#FFF0E7] hover:text-[#E87536]"
+    >
+        <Menu className="h-5 w-5" />
+    </SheetTrigger>
 
             <SheetContent
               side="right"
@@ -182,7 +180,7 @@ function NavbarContent() {
               </SheetHeader>
 
               {/* Drawer Navigation */}
-              <div className="flex-1 overflow-y-auto px-5 py-7">
+              <div className="flex-1 overflow-y-auto px-5  ">
                 <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[#A1A1AA]">
                   Explore
                 </p>

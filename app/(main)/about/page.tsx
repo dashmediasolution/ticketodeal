@@ -1,6 +1,5 @@
 
-"use client";
-
+ 
 import {
     ArrowRight,
     Globe2,
@@ -12,10 +11,69 @@ import {
     Headset,
     Clock3,
     MapPin,
-    Ticket,
-    Compass,
+   PhoneCall
 } from "lucide-react";
+import type { Metadata } from "next";
 
+export const metadata: Metadata = {
+    title: "About Us | Your Trusted Travel Partner",
+
+    description:
+        "Learn more about TicketODeal, your travel partner for affordable domestic and international flight bookings, competitive airfares, and convenient holiday planning.",
+
+    keywords: [
+        "About TicketODeal",
+        "About Ticket O Deal",
+        "TicketODeal travel platform",
+        "online flight booking platform",
+        "affordable flight booking",
+        "domestic and international flights",
+        "cheap flight tickets",
+        "holiday packages",
+        "travel booking services",
+        "travel deals",
+        "online travel partner",
+    ],
+
+    alternates: {
+        canonical: "/about",
+    },
+
+    openGraph: {
+        type: "website",
+        locale: "en_IN",
+        url: "https://ticketodeal.com/about",
+        siteName: "TicketODeal",
+        title: "About TicketODeal | Your Trusted Travel Partner",
+        description:
+            "Discover TicketODeal and our approach to making travel planning easier with affordable flight options, helpful travel information, and holiday opportunities.",
+        images: [
+            {
+                url: "/og-image.jpg",
+                width: 1200,
+                height: 630,
+                alt: "About TicketODeal - Your Travel Partner",
+            },
+        ],
+    },
+
+    twitter: {
+        card: "summary_large_image",
+        title: "About TicketODeal | Your Trusted Travel Partner",
+        description:
+            "Get to know TicketODeal and discover a simpler way to explore flight options and plan your next journey.",
+        images: ["/og-image.jpg"],
+    },
+
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+        },
+    },
+};
 const benefits = [
     {
         icon: Globe2,
@@ -246,13 +304,15 @@ export default function AboutPage() {
                             adventures with ease.
                         </p>
 
-                        <a
-                            href="/search-results"
-                            className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff725e] to-[#ff6048] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
-                        >
-                            Explore Flights
-                            <ArrowRight size={17} />
-                        </a>
+                      <div className="mt-3 sm:mt-5">
+                                <a
+                                    href="tel:+18765432101"
+                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md shadow-orange-200/60 transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
+                                >
+                                    <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    +1-876-543-2101
+                                </a>
+                            </div>
                     </div>
 
                     {/* WORLD MAP IMAGE */}
@@ -441,13 +501,15 @@ export default function AboutPage() {
                             Your next adventure is just a click away.
                         </p>
 
-                        <a
-                            href="/search-results"
-                            className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff725e] to-[#ff6048] px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg"
-                        >
-                            Book Your Flight
-                            <ArrowRight size={16} />
-                        </a>
+                         <div className="mt-3 sm:mt-5">
+                                <a
+                                    href="tel:+18765432101"
+                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md shadow-orange-200/60 transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
+                                >
+                                    <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    +1-876-543-2101
+                                </a>
+                            </div>
                     </div>
                 </div>
             </section>

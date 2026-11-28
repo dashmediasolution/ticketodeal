@@ -520,64 +520,66 @@ export default function ReviewBookingPage() {
               
 
 {/* Progress Stepper */}
-<div className="mx-auto mb-6 w-full max-w-3xl px-2 sm:px-3">
-    <div className="flex items-center justify-between gap-1 rounded-full border border-orange-100 bg-white px-2 py-1.5 shadow-sm sm:gap-2 sm:px-3">
+<div className="mx-auto mb-6 w-full max-w-3xl px-3 sm:px-4">
+    <div className="flex w-full items-center rounded-full border border-orange-100 bg-white px-3 py-2 shadow-sm sm:px-5 sm:py-3">
 
         {/* Step 1 - Search */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-7 sm:w-7">
-                <Check size={13} strokeWidth={2.5} />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
             </div>
-            <span className="text-[10px] font-medium text-slate-700 sm:text-xs">
+            <span className="hidden text-xs font-medium text-slate-700 sm:block">
                 Search
             </span>
         </div>
 
-        <div className="h-px min-w-2 flex-1 bg-[#E87536]/40 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
 
         {/* Step 2 - Select */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-7 sm:w-7">
-                <Check size={13} strokeWidth={2.5} />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
             </div>
-            <span className="text-[10px] font-medium text-slate-700 sm:text-xs">
+            <span className="hidden text-xs font-medium text-slate-700 sm:block">
                 Select
             </span>
         </div>
 
-        <div className="h-px min-w-2 flex-1 bg-[#E87536]/40 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
 
-        {/* Step 3 - Your trip */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-7 sm:w-7">
-                <Check size={13} strokeWidth={2.5} />
+        {/* Step 3 - Your Trip */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
             </div>
-            <span className="hidden text-[10px] font-medium text-slate-700 min-[380px]:block sm:text-xs">
+            <span className="hidden text-xs font-medium text-slate-700 sm:block">
                 Your trip
             </span>
         </div>
 
-        <div className="h-px min-w-2 flex-1 bg-[#E87536]/40 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
 
-        {/* Step 4 - Active */}
-        <div className="flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-1.5 py-1 sm:gap-1.5 sm:px-2.5">
-            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E87536] text-[10px] font-bold text-white sm:h-6 sm:w-6">
+        {/* Step 4 - Review Details */}
+        <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-1.5 py-1 sm:gap-2 sm:px-3">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-[10px] font-bold text-white sm:h-7 sm:w-7">
                 4
             </div>
-            <span className="text-[10px] font-semibold whitespace-nowrap text-white sm:text-xs">
-                <span className="sm:hidden">Details</span>
-                <span className="hidden sm:inline">Review details</span>
+            <span className="hidden whitespace-nowrap text-xs font-semibold text-white sm:block">
+                Review details
+            </span>
+            <span className="text-[10px] font-semibold text-white hidden md:hidden">
+                4
             </span>
         </div>
 
-        <div className="h-px min-w-2 flex-1 bg-slate-200 sm:min-w-4" />
+        <div className="mx-1.5 h-px min-w-2 flex-1 bg-slate-200 sm:mx-3" />
 
-        {/* Step 5 - Confirm */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-50 text-[10px] font-semibold text-[#E87536] ring-1 ring-orange-100 sm:h-7 sm:w-7">
+        {/* Step 5 - Confirmation */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-50 text-xs font-semibold text-[#E87536] ring-1 ring-orange-100 sm:h-8 sm:w-8">
                 5
             </div>
-            <span className="hidden text-[10px] font-medium text-slate-400 min-[380px]:block sm:text-xs">
+            <span className="hidden whitespace-nowrap text-xs font-medium text-slate-400 sm:block">
                 Confirmation
             </span>
         </div>
@@ -1090,7 +1092,7 @@ export default function ReviewBookingPage() {
                                 <button
                                     type="button"
                                     onClick={handleContinue}
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ffa900] px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#e99b00]"
+                                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E87536] px-5 py-4 text-sm font-bold text-white   transition hover:bg-[#e99b00]"
                                 >
                                     Continue
                                     <ArrowRight size={17} />

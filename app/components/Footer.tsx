@@ -5,7 +5,7 @@ import { Mail, Phone } from "lucide-react";
 const companyLinks = [
     { name: "About Us", href: "/about" },
     { name: "Contact Us", href: "/contact" },
-    { name: "Flights", href: "/search-results" },
+    { name: "Flights", href: "/search-results?tripType=oneway&segments=%5B%7B%22from%22%3A%22DEL%22%2C%22to%22%3A%22DXB%22%2C%22departure%22%3A%222026-12-05%22%7D%5D&adults=1&children=0&infants=0&travelClass=Economy" },
     { name: "Terms & Conditions", href: "/terms-and-conditions" },
     { name: "Disclaimer", href: "/disclaimer" },
 ];

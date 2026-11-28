@@ -1,13 +1,12 @@
 
 
-import Link from "next/link";
-import {
+ import {
     ShieldCheck,
     Headset,
     Tag,
     Zap,
-    ArrowRight,
-    Phone
+    PhoneCall,
+     
 } from "lucide-react";
 import Image from "next/image";
 
@@ -70,13 +69,15 @@ export default function WhyChooseUs() {
                         personalized experiences.
                     </p>
 
-                    <Link
-                        href="tel:+911234567890"
-                        className="group mt-4 inline-flex items-center gap-2 bg-amber-600 rounded-full [#E87536]  px-6 py-2.5 text-xs font-medium text-white transition-all duration-300 hover:bg-primary/90"
-                    >
-                        Call Now
-                        <Phone size={14} />
-                    </Link>
+                      <div className="mt-3 sm:mt-5">
+                                <a
+                                    href="tel:+18765432101"
+                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md   transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
+                                >
+                                    <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    +1-876-543-2101
+                                </a>
+                            </div>
                 </div>
 
                 {/* Right Features */}
