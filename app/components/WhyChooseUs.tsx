@@ -71,11 +71,11 @@ export default function WhyChooseUs() {
 
                       <div className="mt-3 sm:mt-5">
                                 <a
-                                    href="tel:+18765432101"
+                                    href="tel:+1855342-301"
                                     className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md   transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
                                 >
                                     <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    +1-876-543-2101
+                                  +1 (855) 342-0301
                                 </a>
                             </div>
                 </div>

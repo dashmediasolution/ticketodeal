@@ -1,52 +1,57 @@
 
 import Link from "next/link";
-import Image from "next/image";
 import {
     ShieldCheck,
-    Plane,
-    CreditCard,
     Database,
     Mail,
     ChevronRight,
-    Globe,
-    BadgeDollarSign,
-    Clock,
-    AlertCircle,
-    Tag,
-    FileText,
-    Building2,
-    UserRound,
-    Receipt,
 } from "lucide-react";
+import type { Metadata } from "next";
 
+export const metadata: Metadata = {
+    title: "Fare Disclosure Policy ",
+    description:
+        "Read the Ticket O Deal Fare Disclosure Policy to understand flight pricing, fare availability, taxes, government fees, promotional offers, and booking conditions.",
+    keywords: [
+        "Ticket O Deal Fare Disclosure Policy",
+        "flight fare disclosure",
+        "flight ticket pricing",
+        "airline taxes and fees",
+        "flight fare rules",
+        "airfare transparency",
+        "flight booking charges",
+    ],
+    alternates: {
+        canonical: "/fare-disclosure-policy",
+    },
+    openGraph: {
+        title: "Fare Disclosure Policy",
+        description:
+            "Learn about flight fares, taxes, government fees, fare availability, and booking conditions at Ticket O Deal.",
+        url: "/fare-disclosure-policy",
+        siteName: "Ticket O Deal",
+        type: "website",
+    },
+};
 const companyDetails = {
-    brandName: "[BRAND_NAME]",
-    websiteDomain: "[WEBSITE_DOMAIN]",
-    legalEntity: "[LEGAL_ENTITY]",
-    businessEntityType: "[BUSINESS_ENTITY_TYPE]",
-    jurisdiction: "[JURISDICTION]",
-    registrationNumber: "[REGISTRATION_NUMBER]",
-
-    serviceFee: "$25",
-    currency: "USD",
-
-    businessAddress: "[BUSINESS_ADDRESS]",
-    supportEmail: "[SUPPORT_EMAIL]",
-    supportPhone: "[SUPPORT_PHONE]",
-    contactUrl: "[CONTACT_URL]",
+    brandName: "Ticket O Deal",
+    businessAddress: "447 Broadway, 2nd Floor, 3514, New York, NY 10013, New York, US",
+ 
+    supportPhone: "+1 (855) 342-0301",
+    contactUrl: "/contact",
 };
 
 const sections = [
-    { id: "s1", label: "Our Commitment to Transparent Pricing" },
-    { id: "s2", label: "What Is Included in Displayed Fares" },
-    { id: "s3", label: "Real-Time Fare Availability" },
-    { id: "s4", label: "Fare Changes Before Ticket Issuance" },
-    { id: "s5", label: "Pricing Errors and Corrections" },
-    { id: "s6", label: "Promotional and Discounted Fares" },
+    { id: "s1", label: "Transparent Rates as Our Priority" },
+    { id: "s2", label: "How the Fares are Shown" },
+    { id: "s3", label: "Instantaneous Fare Availability" },
+    { id: "s4", label: "Updated Prices Before the Ticket is Issued" },
+    { id: "s5", label: "Errors and Corrections in Fares" },
+    { id: "s6", label: "Promos and Special Offers" },
     { id: "s7", label: "Fare Rules and Restrictions" },
-    { id: "s8", label: "Taxes and Government Charges" },
-    { id: "s9", label: "Third-Party Suppliers" },
-    { id: "s10", label: "Your Responsibilities" },
+    { id: "s8", label: "Taxes and Government Fees" },
+    { id: "s9", label: "Third-Party Providers" },
+    { id: "s10", label: "Customer's Responsibilities" },
     { id: "s11", label: "Policy Updates" },
     { id: "s12", label: "Contact Us" },
 ];
@@ -109,17 +114,16 @@ export default function FareDisclosurePolicyPage() {
                             </h1>
 
                             <p className="mx-auto mt-4 max-w-2xl text-start text-sm leading-7 text-gray-600 sm:text-base">
-                                Understand our airfare pricing, service fees,
-                                taxes, fare availability, and booking-related
-                                charges before completing your purchase.
+                                Customers can easily learn how we set the fare,
+                                apply taxes and service charges, whether a fare
+                                is available or not, and other booking-related
+                                taxes prior to booking.
                             </p>
 
                             <p className="mt-4 text-xs font-medium text-gray-500">
-                                Last Updated: [LAST_UPDATED_DATE]
+                                Last Updated: November 30, 2026
                             </p>
                         </div>
-
-                      
                     </div>
                 </div>
 
@@ -174,7 +178,7 @@ export default function FareDisclosurePolicyPage() {
                     {/* Policy Content */}
                     <article className="min-w-0 rounded-2xl border border-[#f0e6df] bg-white px-5 py-7 shadow-sm sm:px-8 sm:py-10 lg:px-12">
 
-                        {/* Fare Disclosure Introduction */}
+                        {/* Policy Introduction */}
                         <div className="mb-9 rounded-xl border border-[#f5dfd2] bg-[#fff8f4] p-5 sm:p-6">
                             <div className="flex gap-3">
                                 <ShieldCheck
@@ -184,242 +188,231 @@ export default function FareDisclosurePolicyPage() {
 
                                 <div>
                                     <h2 className="font-bold text-gray-900">
-                                        Transparent Pricing. No Hidden Charges.
+                                        Transparent Rates as Our Priority
                                     </h2>
 
                                     <p className="mt-2 text-sm leading-7 text-gray-600">
-                                        {companyDetails.brandName} is an independent
-                                        travel agency operated by {companyDetails.legalEntity}.
-                                        The total you pay includes the airline fare,
-                                        applicable taxes and our service fee of{" "}
-                                        {companyDetails.serviceFee} per ticket. Your
-                                        agent will tell you the full total before you
-                                        pay. Fares are not guaranteed until your ticket
-                                        is issued. We accept payment in{" "}
-                                        {companyDetails.currency}.
+                                        Customers can easily learn how we set the fare, apply taxes and service charges, whether a fare is available or not, and other booking-related taxes prior to booking
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Introduction */}
-                        <div className="mb-8 space-y-3 text-sm leading-7 text-gray-600 md:text-base">
-                            <p>
-                                By using our website and booking travel through{" "}
-                                {companyDetails.brandName}, you acknowledge and agree
-                                to the terms in this Fare Disclosure Policy.
-                            </p>
-                        </div>
+               
 
-                        {/* 1. Our Commitment */}
+                        {/* 1. Transparent Rates */}
                         <PolicySection
                             id="s1"
                             number="1"
-                            title="Our Commitment to Transparent Pricing"
+                            title="Transparent Rates as Our Priority"
                         >
                             <p>
-                                {companyDetails.brandName} believes customers should
-                                clearly understand the costs of their travel bookings.
-                                We aim to:
+                                {companyDetails.brandName} assures a clear
+                                understanding of each cost that applies to the
+                                customer's booking beforehand. On our platform,
+                                we will:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "show accurate fare information",
-                                    "clearly disclose applicable taxes and fees",
-                                    "avoid hidden charges",
-                                    "use fair and transparent pricing practices",
-                                    "tell customers about significant fare changes when they apply",
+                                    "Show correct details about every fare.",
+                                    "Reveal the taxes and fees that apply",
+                                    "Avoid any additional fees",
+                                    "Use transparent pricing practices.",
+                                    "Give updates on significant fare changes.",
                                 ]}
                             />
 
                             <p>
-                                Our goal is to help travelers make informed booking
-                                decisions with confidence.
+                                Our aim is to assist travelers so that they can
+                                make informed decisions about their bookings
+                                without stress.
                             </p>
                         </PolicySection>
 
-                        {/* 2. What Is Included */}
+                        {/* 2. How Fares Are Shown */}
                         <PolicySection
                             id="s2"
                             number="2"
-                            title="What Is Included in Displayed Fares"
+                            title="How the Fares are Shown"
                         >
                             <p>
-                                Unless stated otherwise, fares shown on the{" "}
-                                {companyDetails.brandName} website generally include:
+                                The fares that the customers see on the{" "}
+                                {companyDetails.brandName} platform generally show:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "the base airfare",
-                                    "airline-imposed surcharges",
-                                    "government taxes",
-                                    "airport fees",
-                                    "mandatory booking-related charges",
+                                    "The base fare",
+                                    "Government fees",
+                                    "Airport charges",
+                                    "Surcharges by airline carriers",
+                                    "Booking-related charges",
                                 ]}
                             />
 
                             <p>
-                                The total amount payable is shown before you complete
-                                your purchase.
+                                The total amount is always displayed before the
+                                overall booking is done.
                             </p>
 
                             <p>
-                                Optional services may not be included in the displayed
-                                fare and can cost extra, including:
+                                Although not included in the displayed fare,
+                                optional services will charge extra. These may include:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "seat selection",
-                                    "checked baggage",
-                                    "extra baggage allowance",
-                                    "travel insurance",
-                                    "priority boarding",
-                                    "in-flight services",
-                                    "other optional airline services",
+                                    "Seat selection",
+                                    "Travel insurance",
+                                    "Checked baggage",
+                                    "Priority boarding",
+                                    "In-flight services",
+                                    "Extra baggage allowance",
+                                    "Other optional airline services",
                                 ]}
                             />
 
                             <p>
-                                You choose these optional services yourself, and the
-                                airline or service provider may charge for them
-                                separately.
+                                You select the optional services on your own,
+                                and they may have a separate cost levied by
+                                the airline or travel provider.
                             </p>
                         </PolicySection>
 
-                        {/* 3. Real-Time Fare Availability */}
+                        {/* 3. Instantaneous Fare Availability */}
                         <PolicySection
                             id="s3"
                             number="3"
-                            title="Real-Time Fare Availability"
+                            title="Instantaneous Fare Availability"
                         >
                             <p>
-                                Airline ticket prices are dynamic and can change often
-                                because of:
+                                Airline prices may fluctuate based on these factors:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "seat availability",
-                                    "demand and market conditions",
-                                    "airline inventory updates",
-                                    "travel dates",
-                                    "route popularity",
-                                    "fuel costs",
-                                    "currency movements",
+                                    "Seat availability",
+                                    "Demand and market conditions",
+                                    "Travel dates",
+                                    "Fuel costs",
+                                    "Route popularity",
+                                    "Airline inventory updates",
+                                    "Currency movements",
                                 ]}
                             />
 
                             <p>
-                                Although {companyDetails.brandName} makes every effort
-                                to show current and accurate prices, fares may change
-                                between the time you search and the time you complete
-                                a booking.
+                                {companyDetails.brandName} does its best to show
+                                customers the current and accurate fares. The
+                                flight rates may vary between the time you search
+                                and the moment you complete a purchase.
                             </p>
 
                             <p>
-                                Airfares cannot be guaranteed until the booking is
-                                confirmed and the ticket has been issued.
+                                The flight ticket rates remain unassured till the
+                                full purchase booking is done and the ticket has
+                                been issued.
                             </p>
                         </PolicySection>
 
-                        {/* 4. Fare Changes */}
+                        {/* 4. Updated Prices */}
                         <PolicySection
                             id="s4"
                             number="4"
-                            title="Fare Changes Before Ticket Issuance"
+                            title="Updated Prices Before the Ticket is Issued"
                         >
                             <p>
-                                In some cases, a fare may change before the ticket is
-                                issued because of updates from airlines or travel
-                                suppliers.
+                                It happens many times that a fare gets changed
+                                before the ticket is issued. This is often a
+                                result of updates from carriers or travel providers.
                             </p>
 
                             <p>
-                                If a significant fare increase happens before ticket
-                                issuance, {companyDetails.brandName} may contact you to:
+                                In case of an increased flight rate before ticket
+                                issuance, {companyDetails.brandName} may reach
+                                out to you for:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "confirm whether you accept the updated fare",
-                                    "offer alternative travel options when available",
-                                    "cancel the booking and give any applicable refund in line with supplier policies",
+                                    "Confirming if you accept the updated fare",
+                                    "Offering alternative travel options on availability",
+                                    "Canceling the purchase and providing any applicable refund in line with supplier policies",
                                 ]}
                             />
 
                             <p>
-                                No ticket is guaranteed until it has been issued.
+                                The fare is not guaranteed till it has been issued.
                             </p>
                         </PolicySection>
 
-                        {/* 5. Pricing Errors */}
+                        {/* 5. Errors and Corrections */}
                         <PolicySection
                             id="s5"
                             number="5"
-                            title="Pricing Errors and Corrections"
+                            title="Errors and Corrections in Fares"
                         >
                             <p>
-                                Despite our efforts to keep prices accurate, errors can
-                                occasionally happen because of:
+                                Sometimes, there can be certain errors that might
+                                occur because of:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "technical issues",
-                                    "system synchronization delays",
-                                    "supplier pricing updates",
-                                    "human error",
-                                    "inaccurate third-party data",
+                                    "Technical glitches",
+                                    "System synchronization delays",
+                                    "Updates from travel providers' rates",
+                                    "Human error",
+                                    "Wrong data from the third party",
                                 ]}
                             />
 
                             <p>
-                                {companyDetails.brandName} reserves the right to:
+                                {companyDetails.brandName} gives you the liberty to:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "correct pricing errors",
-                                    "change inaccurate fare displays",
-                                    "cancel bookings made at an incorrect price",
-                                    "offer you the option to continue at the corrected fare",
+                                    "Correct pricing errors",
+                                    "Change wrong fare displays.",
+                                    "Cancel bookings made at a wrong fare.",
+                                    "Choose the right option to continue at the corrected price.",
                                 ]}
                             />
 
                             <p>
-                                If a pricing error affects your booking, we will make
-                                reasonable efforts to let you know promptly.
+                                If the fare price is affected by a pricing error,
+                                {` ${companyDetails.brandName}`} will act quickly
+                                and inform you.
                             </p>
                         </PolicySection>
 
-                        {/* 6. Promotional Fares */}
+                        {/* 6. Promos and Special Offers */}
                         <PolicySection
                             id="s6"
                             number="6"
-                            title="Promotional and Discounted Fares"
+                            title="Promos and Special Offers"
                         >
                             <p>
-                                From time to time, {companyDetails.brandName} may offer
-                                promotional fares, discounted travel deals or special
-                                offers. These offers:
+                                At {companyDetails.brandName}, we provide several
+                                promotional fares and special offers on flight
+                                tickets. All our travel deals are:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "are subject to availability",
-                                    "may be limited to certain travel dates",
-                                    "may have extra restrictions",
-                                    "can be withdrawn without notice",
-                                    "may not be eligible for refunds or changes unless clearly stated",
+                                    "Based on availability",
+                                    "May come with certain terms and conditions",
+                                    "Can end at any time without prior notice",
+                                    "Only applicable for specific travel dates",
+                                    "Cannot be refunded or changed unless clearly specified",
                                 ]}
                             />
 
                             <p>
-                                Please review all fare conditions before completing a
-                                booking.
+                                Always read the ticket rules before you complete
+                                your booking.
                             </p>
                         </PolicySection>
 
@@ -430,93 +423,93 @@ export default function FareDisclosurePolicyPage() {
                             title="Fare Rules and Restrictions"
                         >
                             <p>
-                                Each airline sets its own fare rules and restrictions.
-                                Depending on the fare you buy, your ticket may be:
+                                Airline carriers have their own fare rules and
+                                limitations. Based on what type of ticket you
+                                choose, your booking might be:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "non-refundable",
-                                    "non-transferable",
-                                    "non-changeable",
-                                    "subject to airline penalties and fees",
+                                    "Non-refundable",
+                                    "Non-transferable",
+                                    "Non-changeable",
+                                    "Can include penalties and fees",
                                 ]}
                             />
 
                             <p>
-                                You are responsible for reviewing the fare rules for
-                                your chosen itinerary before completing payment.
+                                You must go through every fare rule for your
+                                selected schedule before you complete the booking.
                             </p>
                         </PolicySection>
 
-                        {/* 8. Taxes */}
+                        {/* 8. Taxes and Government Fees */}
                         <PolicySection
                             id="s8"
                             number="8"
-                            title="Taxes and Government Charges"
+                            title="Taxes and Government Fees"
                         >
                             <p>
-                                Applicable taxes, airport charges, security fees and
-                                government-imposed fees are included where required
-                                and available at the time of pricing.
+                                Your air tickets will include the applicable
+                                taxes, security fees, airport charges, and
+                                government fees.
                             </p>
 
                             <p>
-                                Governments and airlines may change taxes or fees
-                                without notice. Changes imposed after booking may
-                                affect the final cost of your travel where the law
-                                and supplier policy allow.
+                                Government and carriers may change fees without
+                                prior notice. If there are any changes made after
+                                purchase, the total cost of your travel will be affected.
                             </p>
                         </PolicySection>
 
-                        {/* 9. Third-Party Suppliers */}
+                        {/* 9. Third-Party Providers */}
                         <PolicySection
                             id="s9"
                             number="9"
-                            title="Third-Party Suppliers"
+                            title="Third-Party Providers"
                         >
                             <p>
-                                {companyDetails.brandName} is an independent travel
-                                agency acting as an intermediary between customers
-                                and travel suppliers.
+                                {companyDetails.brandName} is a self-operated
+                                travel company for customers and travel providers.
                             </p>
 
                             <p>
-                                Flight schedules, fare availability, airline policies
-                                and prices are controlled by airlines and other
-                                travel providers.
+                                Fare availability, flight schedules, airline
+                                policies, and ticket rates are in the hands of
+                                carriers and other travel suppliers.
                             </p>
 
                             <p>
-                                {companyDetails.brandName} cannot guarantee that
-                                supplier-provided information will stay the same
-                                after it is published or shown on our website.
+                                {companyDetails.brandName} can’t assure that
+                                supplier-provided details will stay the same
+                                after they are displayed on our site.
                             </p>
                         </PolicySection>
 
-                        {/* 10. Your Responsibilities */}
+                        {/* 10. Customer Responsibilities */}
                         <PolicySection
                             id="s10"
                             number="10"
-                            title="Your Responsibilities"
+                            title="Customer's Responsibilities"
                         >
                             <p>
-                                Customers are responsible for:
+                                Being a customer, you must:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "checking booking details carefully",
-                                    "verifying passenger names before ticket issuance",
-                                    "reviewing fare restrictions",
-                                    "understanding cancellation and refund policies",
-                                    "making sure all travel information is accurate before payment",
+                                    "Check booking details carefully.",
+                                    "Verify passenger names before the ticket is issued.",
+                                    "Go through all the fare restrictions.",
+                                    "Understand cancellation and refund policies.",
+                                    "Ensure all travel information is accurate before payment.",
                                 ]}
                             />
 
                             <p>
-                                Extra charges caused by customer errors may be subject
-                                to airline and supplier penalties.
+                                An additional fee may be charged by the airline
+                                or supplier if there is any mistake on the
+                                customer's end.
                             </p>
                         </PolicySection>
 
@@ -527,14 +520,15 @@ export default function FareDisclosurePolicyPage() {
                             title="Policy Updates"
                         >
                             <p>
-                                {companyDetails.brandName} may change this Fare
-                                Disclosure Policy at any time. Changes take effect
-                                as soon as they are published on this page.
+                                The current Fare Disclosure Policy can be changed
+                                at any time. All the changes will take effect as
+                                they are posted on this page.
                             </p>
 
                             <p>
-                                We encourage you to review this policy from time to
-                                time.
+                                {companyDetails.brandName} allows customers to
+                                regularly review this policy and stay up to date
+                                on any new changes.
                             </p>
                         </PolicySection>
 
@@ -545,8 +539,9 @@ export default function FareDisclosurePolicyPage() {
                             title="Contact Us"
                         >
                             <p>
-                                If you have questions about this Fare Disclosure
-                                Policy or your booking, please contact us:
+                                For any queries regarding the Fare Disclosure
+                                Policy or your travel purchase, feel free to
+                                reach us at:
                             </p>
 
                             <div className="mt-5 rounded-xl border border-[#f3dfd3] bg-[#fff8f4] p-5 sm:p-6">
@@ -557,27 +552,11 @@ export default function FareDisclosurePolicyPage() {
 
                                     <div className="min-w-0">
                                         <h3 className="font-bold text-gray-900">
-                                            {companyDetails.brandName}{" "}
-                                            {companyDetails.legalEntity}
+                                            {companyDetails.brandName}
                                         </h3>
 
-                                        <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Address:</strong>{" "}
-                                            {companyDetails.businessAddress}
-                                        </p>
-
-                                        <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Email:</strong>{" "}
-                                            <a
-                                                href={`mailto:${companyDetails.supportEmail}`}
-                                                className="break-all font-semibold text-[#bd653e] hover:underline"
-                                            >
-                                                {companyDetails.supportEmail}
-                                            </a>
-                                        </p>
-
-                                        <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Phone:</strong>{" "}
+                                        <p className="mt-3 text-sm leading-6 text-gray-600">
+                                            <strong>Contact Number:</strong>{" "}
                                             <a
                                                 href={`tel:${companyDetails.supportPhone}`}
                                                 className="font-semibold text-[#bd653e] hover:underline"
@@ -586,16 +565,21 @@ export default function FareDisclosurePolicyPage() {
                                             </a>
                                         </p>
 
+                                     
+
                                         <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Contact:</strong>{" "}
-                                            <a
+                                            <strong>Office Address:</strong>{" "}
+                                            {companyDetails.businessAddress}
+                                        </p>
+
+                                        <p className="mt-2 text-sm leading-6 text-gray-600">
+                                            <strong>Website:</strong>{" "}
+                                            <Link
                                                 href={companyDetails.contactUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="break-all font-semibold text-[#bd653e] hover:underline"
+                                                className="font-semibold text-[#bd653e] hover:underline"
                                             >
-                                                {companyDetails.contactUrl}
-                                            </a>
+                                                Contact Us
+                                            </Link>
                                         </p>
                                     </div>
                                 </div>

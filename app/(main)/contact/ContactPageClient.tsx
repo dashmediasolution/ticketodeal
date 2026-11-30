@@ -125,26 +125,26 @@ export default function ContactPageClient() {
             setIsSubmitting(false);
         }
     };
-const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-        },
-    })),
-};
+    const faqSchema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+                "@type": "Answer",
+                text: faq.answer,
+            },
+        })),
+    };
     return (
         <main className="overflow-hidden bg-[#fffdfc] text-[#17213d]">
-<script
-    type="application/ld+json"
-    dangerouslySetInnerHTML={{
-        __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
-    }}
-/>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+                }}
+            />
             {/* HERO SECTION */}
 
             <section className="relative min-h-[220px] overflow-hidden bg-[#f7efeb] sm:min-h-[250px]">
@@ -202,18 +202,26 @@ const faqSchema = {
                         </h2>
 
                         <p className="mt-2 max-w-md text-sm leading-6 text-[#303a53] sm:text-[15px]">
-                            Whether you have a question about booking,
-                            need travel assistance or simply want to
-                            share feedback, our team is ready to assist you.
+                            For any booking-related queries or doubts, reach out to our travel experts. Our team is there to help without fail!
                         </p>
-
+                        <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+                            How Do We Price?
+                        </h3>
+                        <p className="mt-2 max-w-md text-sm leading-6 text-[#303a53] sm:text-[15px]">
+                            Ticket O Deal is the go-to platform for all your travel bookings. Our pricing model is simple. It works like this:
+                            <br/>
+                            · For a ticket, you pay for the airfare, taxes, and our service fee.
+ <br/>
+                            · No need to worry about surprise charges. The agent will notify you of the total amount before you pay.
+ <br/>
+                            · The fare rate is not locked until your ticket is issued.                        </p>
                         <div className="mt-5 max-w-md space-y-2.5">
 
                             {/* CALL US */}
 
                             <div className="hidden items-center lg:flex">
                                 <a
-                                    href="tel:+18765432101"
+                                    href="tel:+18553420301"
                                     className="group flex min-h-[68px] w-full items-center gap-4 rounded-2xl bg-gradient-to-r from-[#E87536] to-[#F59A45] px-4 py-3 text-white shadow-md shadow-[#E87536]/20 transition-all hover:-translate-y-0.5 hover:shadow-lg"
                                 >
                                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20">
@@ -226,7 +234,7 @@ const faqSchema = {
                                         </span>
 
                                         <span className="mt-0.5 text-2xl leading-6 font-bold text-white/90">
-                                            +1-876-543-2101
+                                            +1 (855) 342-0301
                                         </span>
                                     </span>
                                 </a>
@@ -550,9 +558,8 @@ const faqSchema = {
 
                                         <ChevronDown
                                             size={17}
-                                            className={`shrink-0 transition-transform duration-200 ${
-                                                isOpen ? "rotate-180" : ""
-                                            }`}
+                                            className={`shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                                                }`}
                                         />
                                     </button>
 

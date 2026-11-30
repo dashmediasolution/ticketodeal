@@ -6,28 +6,53 @@ import {
     CreditCard,
     Clock,
     RefreshCw,
-    AlertCircle,
     Mail,
     ChevronRight,
     CalendarClock,
     FileText,
 } from "lucide-react";
 import Image from "next/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Refund & Cancellation Policy",
+    description:
+        "Read the Ticket O Deal Refund and Cancellation Policy to understand flight cancellation procedures, refund eligibility, processing timelines, applicable fees, and booking changes.",
+    keywords: [
+        "Ticket O Deal refund policy",
+        "flight cancellation policy",
+        "flight refund policy",
+        "flight cancellation fees",
+        "airline refund processing",
+        "flight booking changes",
+    ],
+    alternates: {
+        canonical: "/cancellation-and-refund-policy",
+    },
+    openGraph: {
+        title: "Refund & Cancellation Policy",
+        description:
+            "Understand flight cancellation procedures, refund eligibility, processing timelines, and applicable fees at Ticket O Deal.",
+        url: "/cancellation-and-refund-policy",
+        siteName: "Ticket O Deal",
+        type: "website",
+    },
+};
 const sections = [
-    { id: "s1", label: "The 24-Hour Rule" },
-    { id: "s2", label: "How Cancellations and Refunds Work" },
-    { id: "s3", label: "Refund Timeline" },
-    { id: "s4", label: "Our Service Fees" },
-    { id: "s5", label: "How to Request a Cancellation, Change or Refund" },
-    { id: "s6", label: "No-Shows" },
-    { id: "s7", label: "Airline Cancellations and Major Schedule Changes" },
-    { id: "s8", label: "Partially Used Tickets" },
-    { id: "s9", label: "Items That May Not Be Refunded" },
+    { id: "s1", label: "24-Hour Cancellation Policy" },
+    { id: "s2", label: "Cancellation and Refund Processing" },
+    { id: "s3", label: "Deadline to Request a Refund" },
+    { id: "s4", label: "Fees for each service" },
+    { id: "s5", label: "The Ideal Way to Cancel or Change Flights" },
+    { id: "s6", label: "What Is a No-Show?" },
+    { id: "s7", label: "Airline Cancellations and Schedule Changes" },
+    { id: "s8", label: "What are Partially Used Flight Tickets?" },
+    { id: "s9", label: "What Cannot Be Refunded?" },
     { id: "s10", label: "Travel Insurance" },
     { id: "s11", label: "Chargebacks" },
-    { id: "s12", label: "Events Beyond Our Control" },
-    { id: "s13", label: "Updates to This Policy" },
-    { id: "s14", label: "Questions?" },
+    { id: "s12", label: "What is Not in Our Control?" },
+    { id: "s13", label: "What’s New on Refund & Cancelation Policy?" },
+    { id: "s14", label: "Ask Us Any Time" },
 ];
 
 const policyCards = [
@@ -35,25 +60,25 @@ const policyCards = [
         icon: Clock,
         title: "24-Hour Cancellation",
         description:
-            "Eligible bookings may qualify for cancellation within 24 hours with a full refund.",
+            "Eligible bookings may qualify for a full refund when canceled within 24 hours of booking.",
     },
     {
         icon: CreditCard,
         title: "Transparent Fees",
         description:
-            "Applicable airline penalties and agency service fees are disclosed before approval.",
+            "Applicable airline penalties and service charges are disclosed before processing.",
     },
     {
         icon: RefreshCw,
         title: "Refund Processing",
         description:
-            "Approved refunds are returned to the original payment method after supplier funds are received.",
+            "Approved refunds are generally processed within 7–21 business days after supplier funds are received.",
     },
     {
         icon: Plane,
         title: "Airline Fare Rules",
         description:
-            "Cancellation and refund eligibility depends on the airline's fare conditions.",
+            "Cancellation and refund eligibility depends on the airline's applicable fare conditions.",
     },
 ];
 
@@ -107,8 +132,8 @@ function BulletList({ items }: { items: string[] }) {
 
 export default function RefundCancellationPolicyPage() {
     return (
-        <main className="min-h-screen bg-[#fff5ef] px-4 py-8 sm:px-6 lg:px-10 lg:py-2 ">
-            <div className="mx-auto max-w-[1440px] mb-10">
+        <main className="min-h-screen bg-[#fff5ef] px-4 py-8 sm:px-6 lg:px-10 lg:py-2">
+            <div className="mx-auto mb-10 max-w-[1440px]">
 
                 {/* Page Header */}
                 <div className="mb-8 md:mb-18">
@@ -123,20 +148,20 @@ export default function RefundCancellationPolicyPage() {
                             </h1>
 
                             <p className="mt-4 max-w-2xl text-sm leading-7 text-gray-600 sm:text-base">
-                                Understand our cancellation procedures, refund eligibility,
-                                applicable service fees, and the steps involved in managing
-                                your flight booking with [website name].
+                                Understand Ticket O Deal's cancellation procedures,
+                                refund eligibility, applicable service fees, and the
+                                steps involved in managing your flight booking.
                             </p>
 
                             <p className="mt-4 text-xs font-medium text-gray-500">
-                                Last Updated: November 25, 2026
+                                Last Updated: November 30, 2026
                             </p>
                         </div>
 
                         <div>
                             <Image
                                 src="/images/cancel-refund.webp"
-                                alt="Privacy protection illustration"
+                                alt="Flight cancellation and refund illustration"
                                 width={180}
                                 height={140}
                                 priority
@@ -173,7 +198,7 @@ export default function RefundCancellationPolicyPage() {
                                         <li key={section.id}>
                                             <a
                                                 href={`#${section.id}`}
-                                                className="group flex items-center justify-between gap-2 rounded-lg px-3 py-1 text-[13px] font-medium text-gray-600 transition hover:bg-[#fff4ee] hover:text-[#c96b42] md:text-[14px]"
+                                                className="group flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-gray-600 transition hover:bg-[#fff4ee] hover:text-[#c96b42] md:text-[14px]"
                                             >
                                                 <span className="flex items-center gap-2.5">
                                                     <span className="text-[11px] text-gray-400">
@@ -211,12 +236,13 @@ export default function RefundCancellationPolicyPage() {
                                     </h2>
 
                                     <p className="mt-2 text-sm leading-7 text-gray-600">
-                                        Travel plans can change unexpectedly, and we understand
-                                        that flexibility matters. This policy explains how
-                                        cancellations, changes, and refunds are handled when
-                                        you book through [website name]. We aim to make every
-                                        applicable fee, airline penalty, and refund condition
-                                        clear before you approve a request.
+                                        Travel plans can change unexpectedly, and we
+                                        understand that flexibility matters. Ticket O Deal
+                                        aims to make cancellations and refund requests
+                                        simple and transparent. This policy explains
+                                        applicable airline penalties, service charges,
+                                        refund conditions, and the steps to manage
+                                        your booking.
                                     </p>
                                 </div>
                             </div>
@@ -225,28 +251,24 @@ export default function RefundCancellationPolicyPage() {
                         {/* Introduction */}
                         <div className="mb-8 space-y-3 text-sm leading-7 text-gray-600">
                             <p>
-                                This policy applies to bookings and customer relationships
-                                on [website name].com, operated by [Name],
-                                Minneapolis, Minnesota, USA.
+                                This Refund and Cancellation Policy applies to all
+                                bookings made through the Ticket O Deal platform.
                             </p>
 
                             <p>
-                                A booking quote includes the airline fare, applicable taxes,
-                                and our [Price] service fee per ticket. Changes and cancellations
-                                follow the airline fare rules and include a $45 [webiste Name]
-                                agency fee per change or cancellation request, in addition
-                                to any airline penalty.
+                            A sudden plan change is understandable, so our cancelation policy allows passengers to easily cancel their existing bookings and claim a refund soon.
                             </p>
 
                             <p>
-                                We disclose applicable fees before you approve payment or
-                                a change request. By completing a booking or requesting
-                                a change or cancellation, you acknowledge the applicable
-                                airline rules and service fee conditions.
+                               This policy can be a great help and a great relief for our passengers. Everything can be done smoothly. The process is simple to carry out online.
+                            </p>
+
+                            <p>
+                               Flight changes and cancelation follow the same rule, and there is a fee per change and cancelation request, with the penalty levied by the carrier. We show you the fees applied before you can pay for a
                             </p>
                         </div>
 
-                        {/* Important Policy Cards */}
+                        {/* Policy Cards */}
                         <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {policyCards.map((item) => {
                                 const Icon = item.icon;
@@ -272,62 +294,46 @@ export default function RefundCancellationPolicyPage() {
                             })}
                         </div>
 
-                        {/* 1. The 24-Hour Rule */}
+                        {/* 1. 24-Hour Cancellation */}
                         <PolicySection
                             id="s1"
                             number="1"
-                            title="The 24-Hour Rule"
+                            title="24-Hour Cancellation Policy"
                         >
-                            <p>
-                                For flights that depart from or arrive in the United States,
-                                U.S. Department of Transportation rules require airlines to
-                                let you cancel within 24 hours of booking and receive a full
-                                refund, provided you booked at least 7 days before departure.
-                            </p>
+                        
 
                             <p>
-                                Many of our partner airlines offer the same flexibility on
-                                international routes. If your booking qualifies, contact us
-                                and we will help process the cancellation.
+                              Tickets that are eligible can be canceled within 24 hours and receive a 100% refund as per the US Department of Transportation. That is possible only if the tickets are booked at least 7 days prior to departure.
                             </p>
                         </PolicySection>
 
-                        {/* 2. How Cancellations and Refunds Work */}
+                        {/* 2. Cancellation and Refund Processing */}
                         <PolicySection
                             id="s2"
                             number="2"
-                            title="How Cancellations and Refunds Work"
+                            title="Cancellation and Refund Processing"
                         >
-                            <SubHeading>2.1 Airline Fare Rules</SubHeading>
-
                             <p>
-                                Each ticket has its own conditions. Whether you can cancel,
-                                receive a refund, or obtain a travel credit depends on the
-                                fare rules of the airline or supplier that issued your ticket.
+                        The airline rules decide if you qualify to get a refund for your canceled flights or a future flight credit. Different tickets or fare classes have specific refund policies
                             </p>
 
-                            <SubHeading>Types of Airfares</SubHeading>
+                          
 
                             <BulletList
                                 items={[
-                                    "Refundable fares: These can generally be cancelled before departure for a refund, minus any applicable airline penalty.",
-                                    "Non-refundable fares: These usually do not qualify for a cash refund. Many airlines may offer an e-credit or allow date changes for a fee.",
-                                    "Basic economy and promotional fares: These are generally the most restrictive. Some cannot be changed or cancelled.",
+                                    "If it is a refundable booking, you can cancel it any time before the flight takes off and secure a refund. But the airline penalty will be deducted from the refundable amount.",
+                                    "For non-refundable tickets, there is no money back on cancelations. The passengers may get an e-credit, or they might have their flight reschedule.",
+                                    "For basic economy and promotional fares, the refund rules are very strict. Some of them cannot be changed at all",
                                 ]}
                             />
 
-                            <SubHeading>2.2 Understanding Your Ticket Conditions</SubHeading>
-
+ 
                             <p>
-                                Our agents can explain the applicable fare rules before you
-                                make a payment. If you book online, the relevant rules are
-                                displayed at checkout.
+                             You can get clarifications about fare rules from our experts before you pay. If you prefer booking online, the latest rules will be shown at checkout.
                             </p>
 
                             <p>
-                                If anything is unclear, please ask us before booking.
-                                Understanding your ticket conditions in advance can help
-                                avoid unexpected costs later.
+                               You can get clarifications about fare rules from our experts before you pay. If you prefer booking online, the latest rules will be shown at checkout.
                             </p>
                         </PolicySection>
 
@@ -335,261 +341,123 @@ export default function RefundCancellationPolicyPage() {
                         <PolicySection
                             id="s3"
                             number="3"
-                            title="Refund Timeline"
+                            title="Deadline to Request a Refund"
                         >
                             <p>
-                                Once the airline or supplier approves your refund and we
-                                receive the funds, we return the amount to your original
-                                payment method within 7 to 21 business days.
+                                When the refund is approved, the airline or supplier transfers it to the customer’s original payment method (debit/credit cards). This can take about 7 to 21 business days.
                             </p>
 
-                            <div className="my-5 rounded-xl border border-[#f3dfd3] bg-[#fff8f4] p-5">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#c96b42]">
-                                        <CalendarClock size={22} />
-                                    </div>
-
-                                    <div>
-                                        <p className="text-xs font-medium text-gray-500">
-                                            Refund Processing Timeline
-                                        </p>
-                                        <p className="text-2xl font-bold text-gray-900">
-                                            7–21 Business Days
-                                        </p>
-                                    </div>
-                                </div>
-                                <p className="mt-3 text-xs leading-6 text-gray-600">
-                                    This timeline starts after we receive the approved
-                                    refund funds from the airline or supplier.
-                                </p>
-                            </div>
-
+                          
                             <p>
-                                We cannot control how quickly airlines process refunds.
-                                Some airlines and suppliers may take several weeks to
-                                release the money.
+                              The airline can take its own time to refund, and that is beyond our control. Sometimes, it can take several weeks to credit the amount.
                             </p>
 
                             <p>
-                                If your refund is taking longer than expected, contact us.
-                                We will follow up with the airline or supplier on your behalf.
+                             If the refund takes too long to come, you can contact us directly, and we will discuss your case with the airline.
                             </p>
                         </PolicySection>
 
-                        {/* 4. Our Service Fees */}
+                        {/* 4. Fees */}
                         <PolicySection
                             id="s4"
                             number="4"
-                            title="Our Service Fees"
+                            title="Fees for Each Service"
                         >
-                            <SubHeading>4.1 Agency Cancellation and Change Fees</SubHeading>
-
                             <p>
-                                [website name]   charges an agency fee of $45 per change or
-                                cancellation request, in addition to any applicable airline
-                                or supplier penalty.
+                               Ticket O Deal will charge an administration fee for every change or cancelation request. Also, it will include the airline or supplier penalty. We provide the customer with the total of everything beforehand.
                             </p>
 
                             <p>
-                                We disclose the applicable total cost and obtain your
-                                approval before processing any change or cancellation
-                                request.
+                                For flights canceled or rescheduled by airlines, the refund or rebooking depends on the airline’s rules and applicable law. No fee is applied for a flight cancelation or a major schedule change by the airline.
                             </p>
 
-                            <SubHeading>4.2 Airline-Initiated Cancellations</SubHeading>
-
-                            <p>
-                                If the airline cancels your flight or makes a major schedule
-                                change, any available refund or rebooking follows airline
-                                rules and applicable law.
-                            </p>
-
-                            <p>
-                                We do not charge our $45 agency fee for handling an
-                                airline-initiated cancellation or major schedule change.
-                            </p>
+                          
                         </PolicySection>
 
-                        {/* 5. How to Request */}
+                        {/* 5. How to Cancel or Change */}
                         <PolicySection
                             id="s5"
                             number="5"
-                            title="How to Request a Cancellation, Change or Refund"
+                            title="The Ideal Way to Cancel or Change Flights"
                         >
                             <p>
-                                To request a cancellation, date change, name correction,
-                                or refund, contact our customer support team.
+                                Connect with us using the given contact information. Our experts are there to assist round-the-clock. You can call us on +1 (855) 342-0301.
                             </p>
 
-                            <div className="my-5 rounded-xl border border-[#f3dfd3] bg-[#fff8f4] p-5 sm:p-6">
-                                <div className="flex items-start gap-3">
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#c96b42]">
-                                        <Mail size={19} />
-                                    </div>
+                        
 
-                                    <div className="min-w-0">
-                                        <h3 className="font-bold text-gray-900">
-                                            Contact Our Support Team
-                                        </h3>
-
-                                        <p className="mt-2 text-sm text-gray-600">
-                                            Available 24 hours a day, 7 days a week.
-                                        </p>
-
-                                        <p className="mt-3 text-sm">
-                                            <strong>Phone: </strong>
-                                            <a
-                                                href="tel:+18884623922"
-                                                className="font-semibold text-[#bd653e] hover:underline"
-                                            >
-                                                +1-888-462-3922
-                                            </a>
-                                        </p>
-
-                                        <p className="mt-2 text-sm">
-                                            <strong>Email: </strong>
-                                            <a
-                                                href="mailto:support@example.com"
-                                                className="break-all font-semibold text-[#bd653e] hover:underline"
-                                            >
-                                                support@example.com
-                                            </a>
-                                        </p>
-
-                                        <Link
-                                            href="/contact-us"
-                                            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#bd653e] hover:underline"
-                                        >
-                                            Visit Contact Us
-                                            <ChevronRight size={15} />
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <SubHeading>Information to Keep Ready</SubHeading>
-
-                            <BulletList
-                                items={[
-                                    "Your PNR (booking reference).",
-                                    "The lead traveler's full name.",
-                                    "The type of request: cancellation, date change, name correction, or refund.",
-                                ]}
-                            />
+  
 
                             <p>
-                                Our team will check the fare rules applicable to your ticket
-                                and explain the exact cost, including the airline penalty
-                                and any agency service fee, before processing your request.
+                         Provide your booking reference or PNR and the name of the passenger. Clarify if you request a cancelation, flight change, name change, or booking refund.
                             </p>
 
                             <p>
-                                No request will be processed until you confirm and approve
-                                the applicable charges. Any approved refund will be returned
-                                to your original payment method once the supplier releases
-                                the funds.
+                            Our team will check the ticket rules and tell you the exact cost. This means you will get details of everything (airline penalty, service charge, etc.) before we start doing anything. We cannot move ahead until your confirmation. Once the supplier or airline releases the funds, the refund amount will be sent to your original booking method.
                             </p>
                         </PolicySection>
 
-                        {/* 6. No-Shows */}
+                        {/* 6. No Show */}
                         <PolicySection
                             id="s6"
                             number="6"
-                            title="No-Shows"
+                            title="What Is a No-Show?"
                         >
                             <p>
-                                If you miss your flight without cancelling beforehand,
-                                most airlines treat the ticket as used. This generally means
-                                you will not qualify for a refund or travel credit.
+                                A passenger is marked as “No-Show” when they miss a flight without canceling it in the first place. Most carriers see this as the ticket being used, and so there won’t be any refund or e-credit. If you are late to the airport or realize that you cannot make it to the boarding gates, call our experts before the departure time.
                             </p>
 
                             <p>
-                                If you know you cannot make your flight, contact us before
-                                departure, even at the last minute.
+                               We will provide you with the necessary help at the last minute. Contacting us before departure can help you save some of your ticket value. But once the flight has flown, we cannot do anything after that.
                             </p>
 
-                            <p>
-                                Depending on your ticket's fare rules, it may sometimes be
-                                possible to preserve part of the ticket's value. However,
-                                once the flight has departed, available options are usually
-                                very limited.
-                            </p>
+                         
                         </PolicySection>
 
                         {/* 7. Airline Cancellations */}
                         <PolicySection
                             id="s7"
                             number="7"
-                            title="Airline Cancellations and Major Schedule Changes"
+                            title="Airline Cancellations and Schedule Changes"
                         >
                             <p>
-                                If the airline cancels your flight or makes a significant
-                                schedule change, it may offer a new booking, travel credit,
-                                voucher, or refund, depending on its policy and applicable
-                                regulations.
+                              When the cancelation is from the airline’s end, the passenger may be eligible for a new booking, a future flight credit, refund, or a voucher.
                             </p>
 
                             <p>
-                                Under the airline's contract of carriage and applicable
-                                U.S. Department of Transportation rules, you may generally
-                                be entitled to a full refund or free rebooking when the
-                                relevant requirements are met.
+                               But that totally depends on the policy. Under the airline's contract of carriage and DOT rules, a passenger can secure a full refund or free rebooking. We will look at your options with you, suggest the most beneficial one, and handle the rebooking without charging any extra fee.
                             </p>
 
-                            <p>
-                                Our team will explain the available options, help you
-                                understand the applicable conditions, and assist with
-                                rebooking without charging our $45 agency fee for
-                                airline-initiated cancellations or major schedule changes.
-                            </p>
+                           
                         </PolicySection>
 
                         {/* 8. Partially Used Tickets */}
                         <PolicySection
                             id="s8"
                             number="8"
-                            title="Partially Used Tickets"
+                            title="What Are Partially Used Flight Tickets?"
                         >
                             <p>
-                                If you have already travelled one part of a round-trip
-                                journey, any available refund will generally be calculated
-                                based on the unused portion of the ticket and the airline's
-                                applicable fare rules.
+                             If one segment of your round trip is completed, any available refund can be used on the remaining portion as per the airline's policy. You can avail the exact amount from our help before you choose what to do.
                             </p>
 
-                            <p>
-                                The refundable amount may differ from the original price
-                                paid for the entire journey. We will explain the exact
-                                available amount before you decide how to proceed.
-                            </p>
+                         
                         </PolicySection>
 
-                        {/* 9. Items That May Not Be Refunded */}
+                        {/* 9. Non Refundable Items */}
                         <PolicySection
                             id="s9"
                             number="9"
-                            title="Items That May Not Be Refunded"
+                            title="What Cannot Be Refunded?"
                         >
                             <p>
-                                Depending on the fare rules, supplier terms, and applicable
-                                conditions, certain charges may not be refundable.
+                               As per the fare rules, there are some things that cannot be refunded, like non-refundable airline tickets, service and processing fees, seat and baggage fees, travel insurance premiums, supplier charges, and discount/promos.
                             </p>
 
-                            <BulletList
-                                items={[
-                                    "Non-refundable airline tickets.",
-                                    "Agency service and processing fees, where applicable.",
-                                    "Travel insurance premiums, subject to the insurance provider's terms.",
-                                    "Seat selection and baggage fees.",
-                                    "Supplier charges and additional service fees.",
-                                    "Promotional and specially discounted reservations.",
-                                ]}
-                            />
+                          
 
                             <p>
-                                Refund eligibility varies by booking. If you are unsure
-                                whether a particular charge can be refunded, please ask
-                                our team before completing your booking.
+                          Any confusion regarding any of these things? If yes, feel free to reach out to us.
                             </p>
                         </PolicySection>
 
@@ -600,22 +468,14 @@ export default function RefundCancellationPolicyPage() {
                             title="Travel Insurance"
                         >
                             <p>
-                                Airline refunds may not cover every unexpected situation
-                                that affects your travel plans.
+                               Airline refunds don’t cover every problem that occurs. Common examples include a medical emergency or missing a connecting flight booked on a separate ticket.
                             </p>
 
                             <p>
-                                Situations such as illness, emergencies, and missed
-                                connections involving separate tickets may result in
-                                additional expenses that are not covered by standard
-                                airline refund rules.
+                               It is wise to purchase travel insurance for international tours. Whenever you make your reservation, our experts can help you select the right plan.
                             </p>
 
-                            <p>
-                                We strongly recommend considering travel insurance,
-                                particularly for international journeys. Our agents can
-                                help you explore available insurance options when you book.
-                            </p>
+                         
                         </PolicySection>
 
                         {/* 11. Chargebacks */}
@@ -625,94 +485,59 @@ export default function RefundCancellationPolicyPage() {
                             title="Chargebacks"
                         >
                             <p>
-                                If you have a billing concern or payment-related issue,
-                                please contact our support team before filing a chargeback
-                                with your bank or card issuer.
+                             If you have a problem with a charge on your bill, discuss this with our experts before requesting the bank to cancel the payment.
                             </p>
 
                             <p>
-                                Many payment concerns can be resolved more quickly by
-                                contacting us directly.
+                               We can fix such issues in no time on just a phone call. If you ask your bank to step in while we are already working on your refund, the process to get your money back might take longer.
                             </p>
-
-                            <p>
-                                A chargeback filed while a refund is already being processed
-                                may complicate the process and delay the return of your money.
-                                We encourage you to contact us first so we can review your
-                                booking and payment concern.
-                            </p>
+ 
                         </PolicySection>
 
-                        {/* 12. Events Beyond Our Control */}
+                        {/* 12. Beyond Our Control */}
                         <PolicySection
                             id="s12"
                             number="12"
-                            title="Events Beyond Our Control"
+                            title="What is Not in Our Control"
                         >
                             <p>
-                                We are not responsible for cancellations, delays, or refund
-                                restrictions resulting from events beyond our control or
-                                the supplier's control.
+                             We are not liable for delays, cancellations, or refund limits caused by events that are beyond our control or the supplier’s control.
                             </p>
 
-                            <SubHeading>Examples Include</SubHeading>
-
-                            <BulletList
-                                items={[
-                                    "Extreme weather conditions.",
-                                    "Natural disasters.",
-                                    "Government restrictions or travel advisories.",
-                                    "Public health emergencies.",
-                                    "Airline operational problems.",
-                                    "Strikes and industrial action.",
-                                    "Security incidents and other unexpected events.",
-                                ]}
-                            />
+  
 
                             <p>
-                                Refund availability in these situations remains subject
-                                to the supplier's terms and applicable laws. Our team
-                                will assist you in understanding the available options
-                                and navigating the relevant process.
+                               The best example is extreme weather conditions, government restrictions, natural disasters, public health situations, or strikes and security incidents.
+                            </p>
+
+                            <p>
+                              Transferring refunds in any such situation would depend on the airline’s terms and conditions, and our expert can assist through the process.
                             </p>
                         </PolicySection>
 
-                        {/* 13. Updates */}
+                        {/* 13. Policy Updates */}
                         <PolicySection
                             id="s13"
                             number="13"
-                            title="Updates to This Policy"
+                            title="What's New on Refund & Cancellation Policy?"
                         >
                             <p>
-                                We may update this Refund and Cancellation Policy from
-                                time to time to reflect changes in our services, airline
-                                requirements, or applicable regulations.
+                               We amend our refund and cancelation policy in a timely manner. What you see on this page is the most updated version, and it is the one that currently applies.
                             </p>
-
-                            <p>
-                                The version currently published on this page is the
-                                version that applies. We encourage customers to review
-                                this page periodically for any updates.
-                            </p>
+ 
                         </PolicySection>
 
-                        {/* 14. Questions */}
+                        {/* 14. Contact */}
                         <PolicySection
                             id="s14"
                             number="14"
-                            title="Questions?"
+                            title="Ask Us Any Time"
                         >
                             <p>
-                                If you have questions about cancellations, refunds,
-                                applicable service fees, or your booking, our customer
-                                support team is available around the clock.
+                              We are here to answer all your queries. Our support team is there 24/7. You will get the right person’s assistance.
                             </p>
 
-                            <p>
-                                You can contact us by phone or email, and our team
-                                will be happy to assist you with your travel-related
-                                concerns.
-                            </p>
+                    
 
                             <div className="mt-5 rounded-xl border border-[#f3dfd3] bg-[#fff8f4] p-5 sm:p-6">
                                 <div className="flex items-start gap-3">
@@ -722,33 +547,32 @@ export default function RefundCancellationPolicyPage() {
 
                                     <div className="min-w-0">
                                         <h3 className="font-bold text-gray-900">
-                                            Travel Webiste
+                                            Ticket O Deal
                                         </h3>
 
                                         <p className="mt-2 text-sm leading-6 text-gray-600">
                                             <strong>Address:</strong>{" "}
-                                            Address
+                                           447 Broadway, 2nd Floor, 3514, New York, NY 10013, New York, US
                                         </p>
-
-                                        <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Email:</strong>{" "}
-                                            <a
-                                                href="mailto:support@example.com"
-                                                className="break-all font-semibold text-[#bd653e] hover:underline"
-                                            >
-                                                support@example.com
-                                            </a>
-                                        </p>
+ 
 
                                         <p className="mt-2 text-sm leading-6 text-gray-600">
                                             <strong>Phone:</strong>{" "}
                                             <a
-                                                href="tel:+19876543210"
+                                                href="tel:+18553420301"
                                                 className="font-semibold text-[#bd653e] hover:underline"
                                             >
-                                                +1-555-222-1111
+                                                +1 (855) 342-0301
                                             </a>
                                         </p>
+
+                                        <Link
+                                            href="/contact"
+                                            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#bd653e] hover:underline"
+                                        >
+                                            Contact Our Team
+                                            <ChevronRight size={15} />
+                                        </Link>
                                     </div>
                                 </div>
                             </div>
@@ -757,7 +581,8 @@ export default function RefundCancellationPolicyPage() {
                         {/* Bottom Navigation */}
                         <div className="mt-10 flex flex-col justify-between gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center">
                             <p className="text-xs text-gray-500">
-                                Thank you for choosing [webiste name] for your travel needs.
+                                Thank you for choosing Ticket O Deal
+                                for your travel needs.
                             </p>
 
                             <Link

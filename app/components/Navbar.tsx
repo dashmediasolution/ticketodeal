@@ -14,6 +14,7 @@ import {
   Home,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Sheet,
@@ -31,8 +32,8 @@ const navLinks = [
   { name: "Contact", href: "/contact", icon: Headset },
 ];
 
-const PHONE_NUMBER = "+919876543210";
-const PHONE_DISPLAY = "+91 98765 43210";
+const PHONE_NUMBER = "+18553420301";
+const PHONE_DISPLAY = "+1 (855) 342-0301";
 
 function NavbarContent() {
   const pathname = usePathname();
@@ -41,53 +42,50 @@ function NavbarContent() {
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:h-[76px] sm:px-6 lg:px-10">
 
         {/* Logo */}
+        {/* Logo */}
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2.5"
+          aria-label="Ticket O Deal - Home"
+          className="flex shrink-0 items-center"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E87536] to-[#F59A45] text-white shadow-md shadow-[#E87536]/20 transition-transform group-hover:rotate-[-6deg]">
-            <Globe size={22} strokeWidth={2.2} />
-          </div>
-
-          <div className="flex flex-col">
-            <span className="text-[15px] font-extrabold tracking-[0.09em] text-[#10234B] sm:text-lg">
-            Ticket O Deal
-            </span>
-            <span className="hidden text-[9px] font-medium tracking-[0.19em] text-[#87909F] sm:block">
-              EXPLORE THE WORLD
-            </span>
-          </div>
+          <Image
+            src="/images/Logo.svg"
+            alt="Ticket O Deal"
+            width={200}
+            height={50}
+            priority
+            sizes="(max-width: 375px) 125px, (max-width: 640px) 145px, (max-width: 1024px) 170px, 200px"
+            className="h-auto w-[125px] object-contain min-[376px]:w-[145px] sm:w-[170px] lg:w-[200px]"
+          />
         </Link>
 
         {/* Desktop Navigation */}
- <nav className="hidden items-center gap-9 lg:flex">
-    {navLinks.map((link) => {
-        const isActive =
-            pathname === link.href ||
-            (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+        <nav className="hidden items-center gap-9 lg:flex">
+          {navLinks.map((link) => {
+            const isActive =
+              pathname === link.href ||
+              (link.href !== "/" && pathname.startsWith(`${link.href}/`));
 
-        return (
-            <Link
+            return (
+              <Link
                 key={link.name}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`group relative py-2 text-[14px] font-semibold transition-colors md:text-base ${
-                    isActive
-                        ? "text-[#E87536]"
-                        : "text-[#34435D] hover:text-[#E87536]"
-                }`}
-            >
+                className={`group relative py-2 text-[14px] font-semibold transition-colors md:text-base ${isActive
+                  ? "text-[#E87536]"
+                  : "text-[#34435D] hover:text-[#E87536]"
+                  }`}
+              >
                 {link.name}
 
                 <span
-                    className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-[#E87536] transition-all duration-300 ${
-                        isActive ? "w-full" : "w-0 group-hover:w-full"
+                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-[#E87536] transition-all duration-300 ${isActive ? "w-full" : "w-0 group-hover:w-full"
                     }`}
                 />
-            </Link>
-        );
-    })}
-</nav>
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* Desktop Call CTA */}
         <div className="hidden items-center lg:flex">
@@ -131,12 +129,12 @@ function NavbarContent() {
           {/* Mobile Hamburger Menu */}
           <Sheet>
             <SheetTrigger
-        type="button"
-        aria-label="Open navigation menu"
-        className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F1E3DC] bg-white text-[#10234B] transition-all active:scale-95 hover:border-[#E87536] hover:bg-[#FFF0E7] hover:text-[#E87536]"
-    >
-        <Menu className="h-5 w-5" />
-    </SheetTrigger>
+              type="button"
+              aria-label="Open navigation menu"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F1E3DC] bg-white text-[#10234B] transition-all active:scale-95 hover:border-[#E87536] hover:bg-[#FFF0E7] hover:text-[#E87536]"
+            >
+              <Menu className="h-5 w-5" />
+            </SheetTrigger>
 
             <SheetContent
               side="right"
@@ -145,7 +143,7 @@ function NavbarContent() {
               {/* Drawer Header */}
               <SheetHeader className="border-b border-[#F1E3DC] px-5 py-5 text-left">
                 <div className="flex items-center justify-between">
-                  <SheetTitle 
+                  <SheetTitle
                   >
                     <Link
                       href="/"
@@ -156,7 +154,7 @@ function NavbarContent() {
                       </div>
 
                       <span className="text-base font-extrabold tracking-[0.08em] text-[#10234B]">
-                      Ticket O Deal
+                        Ticket O Deal
                       </span>
                     </Link>
                   </SheetTitle>
@@ -190,7 +188,7 @@ function NavbarContent() {
                     const Icon = link.icon;
 
                     return (
-                      <SheetClose   key={link.name}>
+                      <SheetClose key={link.name}>
                         <Link
                           href={link.href}
                           className="group flex items-center justify-between rounded-2xl border border-transparent px-3 py-3.5 text-sm font-semibold text-[#34435D] transition-all hover:border-[#F1E3DC] hover:bg-white hover:text-[#E87536]"
@@ -213,7 +211,7 @@ function NavbarContent() {
                   })}
                 </nav>
 
-                
+
               </div>
 
               {/* Drawer Footer / Call CTA */}

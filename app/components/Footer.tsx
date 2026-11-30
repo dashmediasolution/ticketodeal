@@ -1,6 +1,7 @@
- 
+
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
+import Image from "next/image";
 
 const companyLinks = [
     { name: "About Us", href: "/about" },
@@ -12,7 +13,7 @@ const companyLinks = [
 
 const policyLinks = [
     { name: "Advertiser Disclosure", href: "/advertiser-disclosure" },
-    { name: "PFare Disclosure Policy", href: "/fare-disclosure-policy" },
+    { name: "Fare Disclosure Policy", href: "/fare-disclosure-policy" },
     { name: "California Consumer Privacy Notice", href: "/california-consumer-privacy-notice" },
     { name: "Cancellation Policy & Refund Policy", href: "/cancellation-and-refund-policy" },
     { name: "Privacy Policy", href: "/privacy-policy" },
@@ -35,9 +36,9 @@ export default function Footer() {
                     </h3>
 
                     <p className="max-w-full text-sm md:text-base leading-6 text-gray-300">
-                        Your trusted partner for flights across the world. 
-                        We help travelers explore available travel options and make their journeys easier. 
-                        Prices, schedules, and availability may vary depending on the selected travel service and provider.
+                 Ticket O Deal makes the flight booking experience so much stress-free. With us, things become too simple to carry out. From genuine fares to great discounts, you can find everything on our dedicated platform.
+                 <br/>
+                 Please note that flight rates and availability can change; this depends on the travel supplier and airline you choose.
                     </p>
                 </div>
 
@@ -50,11 +51,16 @@ export default function Footer() {
 
                     {/* Brand */}
                     <div>
-                        <Link
-                            href="/"
-                            className="mb-5 inline-flex items-center rounded-lg bg-white px-4 py-3 text-xl font-extrabold tracking-wide text-[#101A30]"
-                        >
-                            Ticket O Deal
+
+                        <Link href="/" className="mb-3 inline-flex items-center">
+                            <Image
+                                src="/images/footerLogo.svg"
+                                alt="Ticket O Deal"
+                                width={200}
+                                height={50}
+                                priority
+                                className="h-auto w-57 object-contain"
+                            />
                         </Link>
 
                         <p className="max-w-[320px] text-sm leading-7 text-gray-300">
@@ -106,21 +112,26 @@ export default function Footer() {
                         <div className="flex flex-col gap-5">
 
                             <a
-                                href="tel:+919876543210"
+                                href="tel:+18553420301"
                                 className="flex items-center gap-3 text-lg font-bold text-white transition-colors hover:text-[#E87536]"
                             >
                                 <Phone size={17} className="shrink-0 text-[#E87536]" />
-                                +91 9876543210
+                                +1 (855) 342-0301
                             </a>
 
-                            <a
+                            {/* <a
                                 href="mailto:support@anonymousgmail.com"
                                 className="flex items-center gap-3 break-all text-sm text-gray-300 transition-colors hover:text-[#E87536]"
                             >
                                 <Mail size={17} className="shrink-0 text-[#E87536]" />
                                 support@anonymousgmail.com
-                            </a>
+                            </a> */}
 
+                            <div className="flex items-center gap-3 break-all text-sm text-gray-300 transition-colors hover:text-[#E87536]"
+                            >
+                                <MapPin size={17} className="shrink-0 text-[#E87536]" />
+                                447 Broadway, 2nd Floor, 3514, New York, NY 10013, New York, US
+                            </div>
                         </div>
                     </div>
 
@@ -137,23 +148,15 @@ export default function Footer() {
                             <strong className="font-semibold text-gray-200">
                                 Disclaimer:
                             </strong>{" "}
-                            [Brand Name] is an independent travel agency operated by [Company Name]
-                             We are not an airline and are not affiliated with any airline. 
-                             Calls are answered by our own travel agents, not airline staff. 
-                             Fares and availability can change until your ticket is issued.
+                            Ticket O Deal is an independent travel agency.
+                            We are not an airline and are not affiliated with any airline.
+                            Calls are answered by our own travel agents, not airline staff.
+                            Fares and availability can change until your ticket is issued.
 
 
                         </p>
-                         <p>
-                        [Brand Name] is operated by [Company Name].
-                        </p>
-                         <p>
-                        Advertising services are managed by Yatop Media Limited, our appointed digital 
-                        marketing agency. All bookings, payments and customer relationships belong solely to 
-                        [Company Name].
 
-
-                        </p>
+                     
 
                     </div>
 

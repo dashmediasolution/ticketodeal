@@ -560,10 +560,10 @@ export default function PrivacyPolicyPage() {
                                 </a>{" "}
                                 or call{" "}
                                 <a
-                                    href="tel:[SUPPORT_PHONE]"
+                                    href="tel:+18553420301"
                                     className="font-semibold text-[#bd653e] hover:underline"
                                 >
-                                    [SUPPORT_PHONE]
+                                    +1 (855) 342-0301
                                 </a>
                                 . We'll respond within a reasonable time.
                                 California residents can find more detail
@@ -758,10 +758,10 @@ export default function PrivacyPolicyPage() {
                                         <p className="mt-2 text-sm leading-6 text-gray-600">
                                             <strong>Phone:</strong>{" "}
                                             <a
-                                                href="tel:[SUPPORT_PHONE]"
+                                                href="tel:+18553420301"
                                                 className="font-semibold text-[#bd653e] hover:underline"
                                             >
-                                                [SUPPORT_PHONE]
+                                               +1 (855) 342-0301
                                             </a>
                                         </p>
                                     </div>

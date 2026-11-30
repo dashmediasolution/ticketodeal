@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://ticketodeal.com"),
 
   title: {
-    default: "TicketODeal | Cheap Flight Tickets & Holiday Packages",
+    default: "Ticket O Deal | Book Cheap Flights & Best Flight Deals",
     template: "%s | TicketODeal",
   },
 
@@ -101,7 +101,7 @@ export const metadata: Metadata = {
 
   icons: {
     icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
+    apple: "/favicon.ico",
   },
 
   alternates: {

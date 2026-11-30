@@ -1290,7 +1290,7 @@ const handleDownloadPDF = async () => {
                 </div>
 
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+18553420301"
                   className="group flex h-14 w-full items-center justify-between gap-3 rounded-full bg-gradient-to-r from-[#E87536] to-[#F59A45] px-2 text-white shadow-md shadow-[#E87536]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#E87536]/30"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 transition-colors group-hover:bg-white/30">
@@ -1302,7 +1302,7 @@ const handleDownloadPDF = async () => {
                       Need help? Call us
                     </span>
                     <span className="text-sm font-bold tracking-wide md:text-base">
-                      +91 98765 43210
+                     +1 (855) 342-0301
                     </span>
                   </span>
 

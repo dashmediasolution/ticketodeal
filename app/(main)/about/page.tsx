@@ -1,5 +1,5 @@
 
- 
+
 import {
     ArrowRight,
     Globe2,
@@ -11,7 +11,7 @@ import {
     Headset,
     Clock3,
     MapPin,
-   PhoneCall
+    PhoneCall
 } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -156,7 +156,7 @@ export default function AboutPage() {
                     }}
                 />
 
- 
+
                 <div className="relative mx-auto flex min-h-[220px] max-w-7xl items-center px-5 py-10 sm:min-h-[250px] sm:px-8 lg:px-10">
                     <div className="max-w-xl">
                         <div className="mb-4 flex items-center gap-2 text-xs font-medium">
@@ -186,7 +186,7 @@ export default function AboutPage() {
 
             <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
                 <div className="mx-auto grid max-w-7xl items-center  ">
- 
+
 
                     {/* CONTENT */}
 
@@ -202,39 +202,16 @@ export default function AboutPage() {
                         </h2>
 
                         <p className="mt-4 text-sm leading-7 text-[#46516a] sm:text-[15px]">
-                        Ticket O Deal is a travel platform designed to
-                            help make planning your next journey easier.
-                            Whether you are travelling for business,
-                            enjoying a family holiday, or exploring
-                            somewhere new, we want to make discovering
-                            travel options simple and convenient.
-                            Ticket O Deal is a travel platform designed to
-                            help make planning your next journey easier.
-                            Whether you are travelling for business,
-                            enjoying a family holiday, or exploring
-                            somewhere new, we want to make discovering
-                            travel options simple and convenient.
-                            Ticket O Deal is a travel platform designed to
-                            help make planning your next journey easier.
-                            Whether you are travelling for business,
-                            enjoying a family holiday, or exploring
-                            somewhere new, we want to make discovering
-                            travel options simple and convenient.
-                            Ticket O Deal is a travel platform designed to
-                            help make planning your next journey easier.
-                            Whether you are travelling for business,
-                            enjoying a family holiday, or exploring
-                            somewhere new, we want to make discovering
-                            travel options simple and convenient.
+                            At Ticket O Deal, we help you with your air travel and make things easier at every step. If it is a family vacation, a business trip, or a group trip, we can make exploring things much more convenient for you.
                         </p>
 
                         <p className="mt-3 text-sm leading-7 text-[#46516a] sm:text-[15px]">
-                            We bring together travel information, flight
-                            options, and helpful resources in one place
-                            so you can spend less time planning and more
-                            time looking forward to your next adventure.
+                            Ticket O Deal is the ultimate platform for every travel enthusiast to plan everything ahead before landing at the next destination. For the best offers on domestic and international fares, we have incredible offers for every traveler
                         </p>
-
+                        <p className="mt-3 text-sm leading-7 text-[#46516a] sm:text-[15px]">
+                            Our bumper discounts can benefit your journey a lot. we bring you the cheapest flight tickets. For low-cost direct, indirect, one-way, round-trip, or multi-city flights, connect with our experts. We promise you the booking experience you will boast about to everyone!                        </p>
+                        <p className="mt-3 text-sm leading-7 text-[#46516a] sm:text-[15px]">
+                            Explore more, spend less by trusting Ticket O Deal. Let us be your true travel companion in your upcoming expeditions.                        </p>
                         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
                             {[
                                 {
@@ -304,15 +281,15 @@ export default function AboutPage() {
                             adventures with ease.
                         </p>
 
-                      <div className="mt-3 sm:mt-5">
-                                <a
-                                    href="tel:+18765432101"
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md shadow-orange-200/60 transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
-                                >
-                                    <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    +1-876-543-2101
-                                </a>
-                            </div>
+                        <div className="mt-3 sm:mt-5">
+                            <a
+                                href="tel:+18765432101"
+                                className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md shadow-orange-200/60 transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
+                            >
+                                <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
+                                +1-876-543-2101
+                            </a>
+                        </div>
                     </div>
 
                     {/* WORLD MAP IMAGE */}
@@ -342,7 +319,7 @@ export default function AboutPage() {
                     </div>
                 </div>
             </section>
-       {/* STATS SECTION */}
+            {/* STATS SECTION */}
 
             <section className="px-4 pb-12 sm:px-6 lg:px-8">
                 <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 rounded-2xl bg-[#17213d] p-5 sm:grid-cols-4 sm:gap-5 sm:p-8">
@@ -477,7 +454,7 @@ export default function AboutPage() {
                 </div>
             </section>
 
-     
+
             {/* TRAVEL CTA */}
 
             <section className="relative mx-4 mb-10 min-h-[210px] overflow-hidden rounded-[22px] sm:mx-6 lg:mx-auto lg:max-w-7xl">
@@ -501,15 +478,15 @@ export default function AboutPage() {
                             Your next adventure is just a click away.
                         </p>
 
-                         <div className="mt-3 sm:mt-5">
-                                <a
-                                    href="tel:+18765432101"
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md shadow-orange-200/60 transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
-                                >
-                                    <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    +1-876-543-2101
-                                </a>
-                            </div>
+                        <div className="mt-3 sm:mt-5">
+                            <a
+                                href="tel:+18553420301"
+                                className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#ed7026] px-5 text-xs font-semibold text-white shadow-md shadow-orange-200/60 transition-all hover:-translate-y-0.5 hover:bg-[#d95d19] sm:h-12 sm:px-8 sm:text-base"
+                            >
+                                <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5" />
+                                +1 (855) 342-0301
+                            </a>
+                        </div>
                     </div>
                 </div>
             </section>
