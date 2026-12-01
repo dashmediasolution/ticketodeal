@@ -13,20 +13,20 @@ import {
 } from "lucide-react";
 
 const sections = [
-    { id: "s1", label: "Booking Fees and Refund Information" },
-    { id: "s2", label: "Information We Collect" },
-    { id: "s3", label: "How We Use Your Information" },
-    { id: "s4", label: "How We Share Your Information" },
-    { id: "s5", label: "International Transfers" },
-    { id: "s6", label: "Direct Marketing" },
-    { id: "s7", label: "Your Rights and Choices" },
+    { id: "s1", label: "Booking and Refunds" },
+    { id: "s2", label: "Information Collected" },
+    { id: "s3", label: "Use of Information" },
+    { id: "s4", label: "Sharing of Information" },
+    { id: "s5", label: "Transfer of Information to Overseas Locations" },
+    { id: "s6", label: "Marketing" },
+    { id: "s7", label: "Customer Rights and Options" },
     { id: "s8", label: "Security" },
-    { id: "s9", label: "How Long We Keep Your Information" },
-    { id: "s10", label: "Travel-Specific Points" },
+    { id: "s9", label: "Duration of Information Retention" },
+    { id: "s10", label: "Travel-Related Information" },
     { id: "s11", label: "Cookies and Tracking" },
-    { id: "s12", label: "Children's Privacy" },
-    { id: "s13", label: "Updates to This Policy" },
-    { id: "s14", label: "Contact Us" },
+    { id: "s12", label: "Children’s Privacy" },
+    { id: "s13", label: "Amendments" },
+    { id: "s14", label: "Contact" },
 ];
 
 const informationCards = [
@@ -34,25 +34,25 @@ const informationCards = [
         icon: UserRound,
         title: "Personal Information",
         description:
-            "Your name, email address, phone number, date of birth, and other personal details.",
+            "Name, email address, phone number, date of birth, identification and address information.",
     },
     {
         icon: Plane,
         title: "Travel Information",
         description:
-            "Passenger details, travel dates, destinations, passport information, and booking preferences.",
+            "Travel requirements, specific assistance, travel preferences, country of origin and visa information.",
     },
     {
         icon: CreditCard,
-        title: "Transaction Information",
+        title: "Payment Information",
         description:
-            "Payment status, transaction references, and billing-related details.",
+            "Payment and financial details where necessary for the travel-related services you request.",
     },
     {
         icon: Globe,
         title: "Technical Information",
         description:
-            "IP address, browser type, device information, cookies, and website usage data.",
+            "IP address, device details, browser information, geographical location, cookies and website activity.",
     },
 ];
 
@@ -75,6 +75,7 @@ function PolicySection({
             <h2 className="text-xl font-bold text-gray-900 sm:text-2xl md:text-3xl">
                 {number}. {title}
             </h2>
+
             <div className="mt-4 space-y-3 text-sm leading-7 text-gray-600 md:text-base">
                 {children}
             </div>
@@ -126,7 +127,7 @@ export default function PrivacyPolicyPage() {
                             </p>
 
                             <p className="mt-4 text-xs font-medium text-gray-500">
-                                Last Updated: November 21, 2026
+                                Last Updated: November 30, 2026
                             </p>
                         </div>
 
@@ -170,7 +171,7 @@ export default function PrivacyPolicyPage() {
                                         <li key={section.id}>
                                             <a
                                                 href={`#${section.id}`}
-                                                className="group flex items-center justify-between gap-2 rounded-lg px-3 py-1 text-[13px] md:text-[15px] font-medium text-gray-600 transition hover:bg-[#fff4ee] hover:text-[#c96b42]"
+                                                className="group flex items-center justify-between gap-2 rounded-lg px-3 py-1 text-[13px] font-medium text-gray-600 transition hover:bg-[#fff4ee] hover:text-[#c96b42] md:text-[15px]"
                                             >
                                                 <span className="flex items-center gap-2.5">
                                                     <span className="text-[11px] text-gray-400">
@@ -208,13 +209,11 @@ export default function PrivacyPolicyPage() {
                                     </h2>
 
                                     <p className="mt-2 text-sm leading-7 text-gray-600">
-                                        When you contact us or submit a booking request,
-                                        you share personal details and travel information.
-                                        We use that information to respond to your enquiry
-                                        and process your request. This policy explains,
-                                        in plain language, what information we collect,
-                                        why we collect it, how we keep it safe and what
-                                        choices you have.
+                                        We collect information relating to you and your travel,
+                                        such as name, email address, phone number, and date of
+                                        birth. We do not collect payment card or security details.
+                                        Provide just the information needed in relation to your
+                                        query and/or booking.
                                     </p>
                                 </div>
                             </div>
@@ -223,149 +222,136 @@ export default function PrivacyPolicyPage() {
                         {/* Introduction */}
                         <div className="mb-8 space-y-3 text-sm leading-7 text-gray-600">
                             <p>
-                                This Privacy Policy applies to [WEBSITE_DOMAIN], which
-                                is operated by [LEGAL_ENTITY], a [BUSINESS_ENTITY_TYPE]
-                                registered in [JURISDICTION] (Registration No.
-                                [REGISTRATION_NUMBER]).
-                            </p>
-
-                            <p>
-                                Information submitted in a booking or contact form,
-                                including names, date of birth, email address and phone
-                                number, is used to respond to enquiries and process
-                                booking requests. We do not collect payment card
-                                numbers or security codes through website forms.
-                                Please submit only information needed for your enquiry
-                                or booking request.
-                            </p>
-
-                            <p>
-                                In this policy, "we," "us" and "our" mean [BRAND_NAME],
-                                and "you," "your" and "traveler" mean our customers
-                                and website users.
-                            </p>
-
-                            <p>
-                                This policy covers your use of [WEBSITE_DOMAIN],
-                                booking requests submitted through the website,
-                                and communications with [LEGAL_ENTITY] by phone
-                                or email.
+                                As part of contacting us and/or booking with us, you will
+                                provide personal and travel information. We then use this
+                                to respond to your query and to process and manage your
+                                booking. This statement gives simple guidance on the type
+                                of information we collect, the reasons for this collection,
+                                how it is kept safe and your options. Throughout this
+                                document, ‘we’, ‘our’ and ‘us’ refer to Ticket O Deal.
+                                ‘you’, ‘your’ and ‘traveler’ refer to our customers and
+                                website users.
                             </p>
                         </div>
 
-                        {/* 1. Booking Fees */}
+                        {/* 1. Booking and Refunds */}
                         <PolicySection
                             id="s1"
                             number="1"
-                            title="Booking Fees and Refund Information"
+                            title="Booking and Refunds"
                         >
                             <p>
-                                Booking quotes on [WEBSITE_DOMAIN] include the airline
-                                fare, applicable taxes and a [SERVICE_FEE] [CURRENCY]
-                                [LEGAL_ENTITY] service fee per ticket. The complete
-                                total is disclosed and must be approved before payment.
+                                Alongside the air carrier’s charge for your travel, the
+                                cost of your booking includes a US$25 charge for our
+                                service. Full pricing is shown and must be confirmed
+                                prior to paying for your booking.
                             </p>
 
                             <p>
-                                Changes and cancellations are subject to airline fare
-                                rules and a [CHANGE_CANCELLATION_FEE] [CURRENCY]
-                                [LEGAL_ENTITY] agency fee per change or cancellation
-                                request, in addition to any airline penalty. See our{" "}
+                                Alterations and cancellations incur a US$45 charge for
+                                our service. In addition to this, there may also be a
+                                charge imposed by the airline. For further information,
+                                please see our{" "}
                                 <Link
                                     href="/refund-cancellation-policy"
                                     className="font-semibold text-[#bd653e] hover:underline"
                                 >
-                                    Refund & Cancellation Policy
-                                </Link>{" "}
-                                for details.
+                                    Refund and Cancellation Policy
+                                </Link>.
                             </p>
                         </PolicySection>
 
-                        {/* 2. Information We Collect */}
+                        {/* 2. Information Collected */}
                         <PolicySection
                             id="s2"
                             number="2"
-                            title="Information We Collect"
+                            title="Information Collected"
                         >
-                            <SubHeading>2.1 Information you give us</SubHeading>
+                            <SubHeading>From Users</SubHeading>
 
                             <p>
-                                You may share personal information with us when you
-                                create an account, contact customer support, make a
-                                payment, request a booking, sign up for newsletters
-                                or offers, send us a question, feedback or contact
-                                form, answer a survey, or join a loyalty or rewards
-                                program.
+                                Users can submit personal information to us when they
+                                set up an account, contact us, pay for something, book,
+                                subscribe to email and/or promotional information, ask
+                                us a question, or provide feedback. They can also submit
+                                information when they complete a contact form and/or
+                                participate in a survey and/or register for a loyalty
+                                or reward.
                             </p>
 
                             <p>
-                                Depending on what you're doing, this can include
-                                your name, email address, phone number, date of birth,
-                                passport or other ID details, home or mailing address,
-                                gender (where required), special assistance requests,
-                                payment and transaction details, nationality and
-                                visa details, and any travel preferences or requests.
+                                The information we may collect relates to your name,
+                                email address, phone number, date of birth, identification
+                                (such as passport) information and/or home and postal
+                                address. Further information may include gender (where
+                                appropriate), travel requirements (including specific
+                                assistance), payment and financial details, country of
+                                origin and visa information. Alongside this, additional
+                                personal information may also be provided regarding
+                                your travel preferences and requirements.
                             </p>
 
                             <p>
-                                We only collect what we need to arrange the travel
-                                services you ask for.
+                                We will only collect the information that is necessary
+                                in order to deliver the travel-related services that
+                                you seek.
                             </p>
 
-                            <SubHeading>2.2 Sensitive information</SubHeading>
+                            <SubHeading>Sensitive Information</SubHeading>
 
                             <p>
-                                We collect sensitive personal information only with
-                                your consent or when you choose to give it to us,
-                                and only when it's needed to arrange your travel.
-                                This might include health or medical information
-                                relevant to your trip, disability or accessibility
-                                needs, dietary requirements linked to religious or
-                                cultural practices, or other sensitive details you
-                                decide to share. We protect this information with
-                                extra safeguards.
+                                Sensitive information is collected from you only with
+                                your permission and/or when you actively choose to share
+                                it with us. Again, this will only happen where it is
+                                necessary for us to provide travel-related services.
+                                Such information may relate, for example, to health
+                                and/or medical information, physical disabilities
+                                and/or accessibility requirements and/or specific
+                                dietary requirements that are associated with religion
+                                and/or culture. Additional personal information is
+                                also kept under enhanced security arrangements.
                             </p>
 
-                            <SubHeading>2.3 Information collected automatically</SubHeading>
+                            <SubHeading>Automatically Collected Information</SubHeading>
 
                             <p>
-                                When you use our website, app or other online
-                                services, we may automatically collect your IP
-                                address, details about your device, operating
-                                system and browser, your location if location
-                                services are switched on, and information about
-                                what you do on the site, such as the pages you
-                                view, the links you click and how long you stay.
-                                We also collect cookie, pixel and analytics
-                                identifiers.
-                            </p>
-
-                            <p>
-                                We use this to make our services work better,
-                                personalize your experience, prevent fraud,
-                                keep our systems secure and understand how
-                                people use our services. You can manage or
-                                block cookies and similar tools through your
-                                browser settings. This website does not
-                                display a cookie pop-up.
-                            </p>
-
-                            <SubHeading>2.4 Information from other sources</SubHeading>
-
-                            <p>
-                                We may receive information about you from airlines
-                                and other flight service providers, from marketing
-                                and analytics providers, from payment companies and
-                                banks, from public sources including social media,
-                                and from fraud prevention services. We may also
-                                receive it from friends, family members, agents or
-                                employers who make an inquiry or booking for you.
+                                Whilst accessing our website, apps and/or online
+                                services, we may automatically gather your IP address,
+                                details of the type of equipment, operating system and
+                                web browser you are using along with your geographical
+                                location (assuming this facility has been enabled) and
+                                behavior such as web pages viewed, links clicked and
+                                length of time spent on our website. Further information
+                                is also gathered relating to the cookies, pixels, and/or
+                                analysis tools that are used.
                             </p>
 
                             <p>
-                                If you think your personal information has been
-                                shared or accessed without your permission,
-                                please contact us straight away.
+                                Such information is analyzed so that we can optimize
+                                our services, customize them for you, avoid fraudulent
+                                activity, and ensure our services are secure. Cookies
+                                and other tools can generally be managed and/or
+                                disabled within your browser. No cookie pop-up appears
+                                on this website.
+                            </p>
+
+                            <SubHeading>Third Party Sources</SubHeading>
+
+                            <p>
+                                We can also obtain information about you from a variety
+                                of third parties. For example, this may be information
+                                provided by air carriers and/or other travel-related
+                                service providers, marketing and/or analysis companies,
+                                financial institutions, banks and/or public sources
+                                such as social media. Further information can also be
+                                obtained from friends, family, agents and/or employers
+                                who query and/or book on your behalf.
+                            </p>
+
+                            <p>
+                                If you suspect that your information has been shared
+                                or accessed without your knowledge or permission,
+                                please notify us immediately.
                             </p>
 
                             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -394,186 +380,174 @@ export default function PrivacyPolicyPage() {
                             </div>
                         </PolicySection>
 
-                        {/* 3. How We Use Information */}
+                        {/* 3. Use of Information */}
                         <PolicySection
                             id="s3"
                             number="3"
-                            title="How We Use Your Information"
+                            title="Use of Information"
                         >
                             <p>
-                                We use your information to manage your bookings,
-                                reservations, payments and cancellations, and to
-                                send you tickets, confirmations and itineraries.
-                                We also use it to personalize and improve your
-                                experience, give you customer support, and keep
-                                you informed about things like schedule changes.
+                                Information is used by us to process and manage
+                                bookings, reservations, and payments, together with
+                                issuing travel documents. It is also utilized to
+                                customize and enhance our services. In addition,
+                                we use information to support you and provide you
+                                with updates, such as travel schedule modifications.
                             </p>
 
                             <p>
-                                It also helps us analyze and improve our business,
-                                detect fraud and protect our systems. With your
-                                agreement, we may also send you promotional
-                                messages, and you can opt out of these at any time.
+                                Further to this, we analyze information to continue
+                                to develop our business. We also use it to avoid
+                                fraudulent behavior and to ensure our services remain
+                                secure. With your permission, we can also market our
+                                services to you. At any time, you can opt out of
+                                receiving marketing information.
                             </p>
                         </PolicySection>
 
-                        {/* 4. How We Share Information */}
+                        {/* 4. Sharing of Information */}
                         <PolicySection
                             id="s4"
                             number="4"
-                            title="How We Share Your Information"
+                            title="Sharing of Information"
                         >
                             <p>
-                                We do not sell your personal information to third
-                                parties. We share it only when we need to in order
-                                to provide the services you've asked for, to meet
-                                our legal obligations, or to protect people and
-                                keep things secure.
+                                We do not sell personal information. We will, however,
+                                share it where necessary to enable us to provide you
+                                with requested services, comply with our legal duties,
+                                and/or to safeguard individuals and ensure security
+                                is maintained.
                             </p>
 
-                            <SubHeading>Service providers</SubHeading>
+                            <SubHeading>Service Delivery Partners</SubHeading>
 
                             <p>
-                                We may share your information with the companies
-                                that help fulfil your booking. These include
-                                airlines, payment processors and technology
-                                service providers. Each of them uses your data
-                                under its own policies.
+                                We may share your information with organizations that
+                                support us in delivering our services. These third
+                                parties may include air carriers, financial institutions,
+                                and technology service providers. Each partner applies
+                                its own information handling policies.
                             </p>
 
-                            <SubHeading>Legal and safety reasons</SubHeading>
+                            <SubHeading>Legal and Security Considerations</SubHeading>
 
                             <p>
-                                We may disclose your information when government
-                                authorities or regulators ask for it, in an
-                                emergency, or when it's needed to protect
-                                someone's life, health or safety.
+                                We may share your information if we are requested to
+                                by government bodies and/or regulatory authorities,
+                                in an emergency situation and/or to ensure an
+                                individual’s life, health and/or safety is not
+                                compromised.
                             </p>
 
-                            <SubHeading>Vendors</SubHeading>
+                            <SubHeading>Suppliers</SubHeading>
 
                             <p>
-                                We work with trusted providers for payment
-                                processing, IT hosting and cloud storage,
-                                customer support, marketing and communications,
-                                analytics and fraud prevention. Our contracts
-                                require them to keep your information confidential,
-                                protect it and follow applicable data protection
-                                requirements.
+                                We engage with selected third-party suppliers to
+                                provide our payment, technology hosting, cloud and
+                                storage, customer service, marketing and communications,
+                                analysis and anti-fraud services. Our agreements with
+                                these suppliers require them to maintain the
+                                confidentiality, security and compliance of your
+                                information in accordance with relevant U.S. data
+                                protection legislation.
                             </p>
                         </PolicySection>
 
-                        {/* 5. International Transfers */}
+                        {/* 5. Overseas Transfers */}
                         <PolicySection
                             id="s5"
                             number="5"
-                            title="International Transfers"
+                            title="Transfer of Information to Overseas Locations"
                         >
                             <p>
-                                Because we arrange travel with partners all over
-                                the world, we may transfer your personal
-                                information to other countries. When we do,
-                                we use the safeguards the law requires,
-                                including suitable contract terms and
-                                security measures.
+                                As we work with global partners to deliver travel
+                                services, it may be necessary to transfer personal
+                                information internationally. We apply legally
+                                required protections for such transfers. These
+                                include appropriate contractual provisions and
+                                security procedures.
                             </p>
 
-                            <SubHeading>EU and EEA residents</SubHeading>
+                            <SubHeading>European Union and Economic Area</SubHeading>
 
                             <p>
-                                If you live in the European Union or the
-                                European Economic Area, we process your
-                                personal data under the General Data
-                                Protection Regulation (GDPR). You have
-                                the right to access your personal data,
-                                correct anything that's wrong or
-                                incomplete, ask us to delete your data,
-                                limit or restrict certain processing,
-                                object to how we process your information,
-                                receive your data in a portable format,
-                                withdraw your consent at any time, and
-                                complain to your local data protection
-                                authority.
-                            </p>
-
-                            <p>
-                                When we transfer personal data outside
-                                the EEA, we use appropriate safeguards
-                                such as Standard Contractual Clauses
-                                or European Commission adequacy decisions.
-                            </p>
-                        </PolicySection>
-
-                        {/* 6. Direct Marketing */}
-                        <PolicySection
-                            id="s6"
-                            number="6"
-                            title="Direct Marketing"
-                        >
-                            <p>
-                                We may send you promotional emails, travel
-                                deals, newsletters and text messages if
-                                you've agreed to receive them or, where
-                                the law allows, through a "soft opt-in"
-                                for existing customers. You can unsubscribe
-                                at any time by using the link in our emails,
-                                changing your account preferences or
-                                contacting us. We do not sell your personal
-                                information.
-                            </p>
-                        </PolicySection>
-
-                        {/* 7. Your Rights */}
-                        <PolicySection
-                            id="s7"
-                            number="7"
-                            title="Your Rights and Choices"
-                        >
-                            <p>
-                                Under applicable data protection laws,
-                                including the California Consumer Privacy
-                                Act (CCPA) as amended by the CPRA, and
-                                other U.S. state privacy laws such as
-                                those in Colorado, Virginia, Connecticut
-                                and Utah, you have the right to:
+                                For those living in the European Union or Economic
+                                Area, we handle personal information in accordance
+                                with the General Data Protection Regulation (GDPR).
+                                You can:
                             </p>
 
                             <BulletList
                                 items={[
-                                    "Know what personal information we hold about you and get a copy of it.",
-                                    "Correct information that's inaccurate or incomplete.",
-                                    "Ask us to delete your data, subject to legal retention requirements.",
-                                    "Opt out of the 'sale' or 'sharing' of your personal information (we don't sell your data, but you can still make this request).",
-                                    "Limit how we use your sensitive personal information.",
-                                    "Withdraw your consent to marketing at any time.",
-                                    "Appoint an authorized agent to act for you.",
+                                    "Request confirmation of what personal information we hold relating to you and obtain a copy of this",
+                                    "Update incorrect or partial information.",
+                                    "Request erasure of your personal information (considering any legal requirements for retention)",
+                                    "Require restriction of processing of your personal information.",
+                                    "Object to processing of your information",
+                                    "Obtain your personal information in a transferable format.",
+                                    "Revoke your consent for us to process your information.",
+                                    "Raise a complaint with your local data protection body.",
                                 ]}
                             />
 
                             <p>
-                                To use any of these rights, email{" "}
-                                <a
-                                    href="mailto:[SUPPORT_EMAIL]"
-                                    className="font-semibold text-[#bd653e] hover:underline"
-                                >
-                                    [SUPPORT_EMAIL]
-                                </a>{" "}
-                                or call{" "}
-                                <a
-                                    href="tel:+18553420301"
-                                    className="font-semibold text-[#bd653e] hover:underline"
-                                >
-                                    +1 (855) 342-0301
-                                </a>
-                                . We'll respond within a reasonable time.
-                                California residents can find more detail
-                                in our{" "}
-                                <Link
-                                    href="/california-consumer-privacy-notice"
-                                    className="font-semibold text-[#bd653e] hover:underline"
-                                >
-                                    California Consumer Privacy Notice
-                                </Link>.
+                                Where personal information is transferred from the
+                                EEA, we apply suitable protection mechanisms such
+                                as Standard Contractual Clauses and/or European
+                                Commission adequacy rulings.
+                            </p>
+                        </PolicySection>
+
+                        {/* 6. Marketing */}
+                        <PolicySection
+                            id="s6"
+                            number="6"
+                            title="Marketing"
+                        >
+                            <p>
+                                Provided you have given us permission or, where
+                                permitted by law, by means of a ‘soft opt-in’ for
+                                existing customers, we may market to you by email,
+                                via travel-related offers and/or text messaging.
+                                You can at any time opt out of our marketing material
+                                by clicking on the relevant link within our emails,
+                                by amending your account details or by contacting us.
+                                We do not sell personal information.
+                            </p>
+                        </PolicySection>
+
+                        {/* 7. Customer Rights */}
+                        <PolicySection
+                            id="s7"
+                            number="7"
+                            title="Customer Rights and Options"
+                        >
+                            <p>
+                                In accordance with current data protection legislation,
+                                including the California Consumer Privacy Act (CCPA)
+                                as amended by the CPRA and other U.S. state privacy
+                                legislation (for example in Colorado, Virginia,
+                                Connecticut and Utah), you can:
+                            </p>
+
+                            <BulletList
+                                items={[
+                                    "Confirm what personal information we hold about you and obtain a copy of it.",
+                                    "Update incorrect or partial information.",
+                                    "Request erasure of your personal information (considering any legal requirements for retention)",
+                                    "Prevent the ‘sale’ or ‘sharing’ of your personal information (although we do not ‘sell’ your information, you can still make this request)",
+                                    "Restrict processing of your sensitive personal information.",
+                                    "Revoke your marketing consent at any time.",
+                                    "Designate an authorized representative to act on your behalf.",
+                                ]}
+                            />
+
+                            <p>
+                                Contact us via email or call (given number) to
+                                exercise any of the above rights. We will respond
+                                within a reasonable timescale. Further information
+                                on your rights is available in our California
+                                Consumer Privacy Notice, if you reside in California.
                             </p>
                         </PolicySection>
 
@@ -584,72 +558,55 @@ export default function PrivacyPolicyPage() {
                             title="Security"
                         >
                             <p>
-                                We protect your information with appropriate
-                                technical and organizational measures. These
-                                include encryption, firewalls and monitoring,
-                                access controls, confidentiality training
-                                for our staff and regular security audits.
+                                We implement suitable security processes and
+                                procedures to ensure personal information is
+                                adequately protected. These include encryption,
+                                firewalls, surveillance, user access control and
+                                staff data protection awareness training. Regular
+                                security reviews are also undertaken.
                             </p>
 
                             <p>
-                                No way of sending information over the
-                                internet is completely secure, so we can't
-                                guarantee absolute security. We do treat
-                                the protection of your data as a priority.
+                                Although the internet is not wholly secure, we
+                                recognize the importance of securing personal
+                                information and endeavor to do so effectively.
                             </p>
                         </PolicySection>
 
-                        {/* 9. Data Retention */}
+                        {/* 9. Retention */}
                         <PolicySection
                             id="s9"
                             number="9"
-                            title="How Long We Keep Your Information"
+                            title="Duration of Information Retention"
                         >
                             <p>
-                                We keep personal information only for as
-                                long as we need it to complete your bookings.
-                                In most cases that's the length of the
-                                booking plus 3 to 5 years, so we can deal
-                                with refunds and disputes, meet tax and
-                                accounting rules, and fulfil our other
-                                legal obligations. After that, we securely
-                                delete or anonymize it in line with
-                                applicable law and good industry practice.
+                                Personal information is retained only if it is
+                                needed to manage your bookings. Typically, this
+                                will amount to the period of your booking plus
+                                a further three to five years. This then enables
+                                us to manage refunds and resolve any issues.
+                                It also helps us to comply with taxation and
+                                accounting legislation and to fulfil further
+                                legal responsibilities. Thereafter, in accordance
+                                with relevant legislation and good industry
+                                practice, personal information is securely
+                                erased or anonymized.
                             </p>
                         </PolicySection>
 
-                        {/* 10. Travel-Specific Points */}
+                        {/* 10. Travel-Related Information */}
                         <PolicySection
                             id="s10"
                             number="10"
-                            title="Travel-Specific Points"
+                            title="Travel-Related Information"
                         >
-                            <SubHeading>Clarity</SubHeading>
-
-                            <p>
-                                We aim to be clear about prices, refunds
-                                and booking terms.
-                            </p>
-
-                            <SubHeading>Payments</SubHeading>
-
-                            <p>
-                                The website booking form does not collect
-                                payment card numbers, security codes or
-                                billing card details. Payment is arranged
-                                with [LEGAL_ENTITY] only after you have
-                                reviewed and approved the complete quote.
-                                We may retain transaction records needed
-                                for accounting, customer service and
-                                legal compliance.
-                            </p>
-
-                            <SubHeading>Travel providers</SubHeading>
-
-                            <p>
-                                Third-party travel providers may use your
-                                information under their own privacy policies.
-                            </p>
+                            <BulletList
+                                items={[
+                                    "Transparency: We endeavor to be transparent in relation to pricing, refund and booking information.",
+                                    "Payment: Payment card, security, and billing card information is not collected via our booking form. Payment for your booking is made after we have first confirmed and accepted the full quoted price. We may retain documentation for accounting, customer service, and legal purposes.",
+                                    "Travel-related service providers: Third-party travel-related service providers may also use your information in accordance with their own privacy policies.",
+                                ]}
+                            />
                         </PolicySection>
 
                         {/* 11. Cookies */}
@@ -659,22 +616,15 @@ export default function PrivacyPolicyPage() {
                             title="Cookies and Tracking"
                         >
                             <p>
-                                We use cookies, pixels and similar
-                                technologies to run our website,
-                                improve how it performs, understand
-                                how visitors use it, and tailor
-                                content and offers. Non-essential
-                                analytics and advertising cookies
-                                are not loaded automatically by this
-                                website. You can manage or block
-                                cookies through your browser settings.
-                                Full details are in our{" "}
-                                <Link
-                                    href="/cookies-policy"
-                                    className="font-semibold text-[#bd653e] hover:underline"
-                                >
-                                    Cookies Policy
-                                </Link>.
+                                Cookies, pixels, and other tools are used to enable,
+                                optimize, and analyze our site, as well as to allow
+                                us to customize both our website and our marketing.
+                                Non-essential cookies for analysis and/or marketing
+                                are not automatically downloaded onto your
+                                computer/device. Again, cookies and other tools
+                                can typically be controlled and/or disabled within
+                                your browser. Please see our Cookies Policy for
+                                further information.
                             </p>
                         </PolicySection>
 
@@ -682,51 +632,48 @@ export default function PrivacyPolicyPage() {
                         <PolicySection
                             id="s12"
                             number="12"
-                            title="Children's Privacy"
+                            title="Children’s Privacy"
                         >
                             <p>
-                                [BRAND_NAME] does not provide its services
-                                to anyone below the age at which they
-                                can legally consent to data processing
-                                where they live. That age ranges from
-                                13 to 16, depending on the country or
-                                state. We don't knowingly collect
-                                personal data from children, and
-                                where the law requires it, we get
-                                permission from a parent or legal
-                                guardian first. If you believe a
-                                child has given us their information,
-                                please contact us and we'll delete
-                                it promptly.
+                                Our services are not directed at, nor supplied to,
+                                individuals who are under the age of majority for
+                                data processing in their country or state of
+                                residence. This age varies between 13 and 16.
+                                We do not intentionally collect personal information
+                                from children. Where legally required, we first
+                                obtain parental and/or legal guardian approval
+                                for the processing of a child’s information.
+                                If you believe that we have received information
+                                from a child, please contact us. We will then
+                                swiftly erase this information.
                             </p>
                         </PolicySection>
 
-                        {/* 13. Policy Updates */}
+                        {/* 13. Amendments */}
                         <PolicySection
                             id="s13"
                             number="13"
-                            title="Updates to This Policy"
+                            title="Amendments"
                         >
                             <p>
-                                We may revise this policy from time
-                                to time. Any changes take effect
-                                from the current version published
-                                on this page, and we'll let you
-                                know about significant changes
-                                on our website or by email.
+                                We update our privacy statement frequently.
+                                The changes will apply from the date of publication
+                                of the updated version on this page. We’ll notify
+                                you of major revisions both on our website
+                                and/or by email.
                             </p>
                         </PolicySection>
 
-                        {/* 14. Contact Us */}
+                        {/* 14. Contact */}
                         <PolicySection
                             id="s14"
                             number="14"
-                            title="Contact Us"
+                            title="Contact"
                         >
                             <p>
-                                If you have a privacy question,
-                                request or complaint, you can
-                                speak to a member of our team.
+                                Our team is available to discuss any queries,
+                                requests, and/or complaints that you may have
+                                in relation to our privacy practices.
                             </p>
 
                             <div className="mt-5 rounded-xl border border-[#f3dfd3] bg-[#fff8f4] p-5 sm:p-6">
@@ -737,32 +684,19 @@ export default function PrivacyPolicyPage() {
 
                                     <div className="min-w-0">
                                         <h3 className="font-bold text-gray-900">
-                                            [BRAND_NAME] – [LEGAL_ENTITY]
+                                            Ticket O Deal
                                         </h3>
 
                                         <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Address:</strong>{" "}
-                                            [BUSINESS_ADDRESS]
+                                            <strong>Office Address:</strong>{" "}
+                                            447 Broadway, 2nd Floor, 3514, New York, NY 10013, New York, US
                                         </p>
 
-                                        <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Email:</strong>{" "}
-                                            <a
-                                                href="mailto:[SUPPORT_EMAIL]"
-                                                className="break-all font-semibold text-[#bd653e] hover:underline"
-                                            >
-                                                [SUPPORT_EMAIL]
-                                            </a>
-                                        </p>
+                                      
 
                                         <p className="mt-2 text-sm leading-6 text-gray-600">
-                                            <strong>Phone:</strong>{" "}
-                                            <a
-                                                href="tel:+18553420301"
-                                                className="font-semibold text-[#bd653e] hover:underline"
-                                            >
-                                               +1 (855) 342-0301
-                                            </a>
+                                            <strong>Contact Number:</strong>{" "}
+                                           +1 (855) 342-0301
                                         </p>
                                     </div>
                                 </div>
