@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -5,7 +6,6 @@ import { useRouter } from "next/navigation";
 import FlightSearchBar from "../../components/FlightSearchBar";
 
 import {
-    ArrowLeft,
     ArrowRight,
     ArrowUpDown,
     BriefcaseBusiness,
@@ -46,63 +46,44 @@ type SearchData = {
     travelClass: string;
 };
 
-type FlightBaggage = {
-    type: string;
-    quantity: number;
+type IgnavSegment = {
+    marketing_carrier_code: string;
+    flight_number: string;
+    operating_carrier_name: string | null;
+    departure_airport: string;
+    departure_time_local: string;
+    departure_timezone?: string;
+    departure_time_utc?: string;
+    arrival_airport: string;
+    arrival_time_local: string;
+    arrival_timezone?: string;
+    arrival_time_utc?: string;
+    duration_minutes: number;
+    aircraft?: string | null;
 };
 
-type FlightPassenger = {
-    cabin_class_marketing_name: string;
-    baggages: FlightBaggage[];
+type IgnavJourney = {
+    carrier: string;
+    duration_minutes: number;
+    segments: IgnavSegment[];
 };
 
-type FlightSegment = {
-    id: string;
-    departing_at: string;
-    arriving_at: string;
-    origin: {
-        iata_code: string;
-        name: string;
+type IgnavItinerary = {
+    price: {
+        amount: number;
+        currency: string;
+        status?: string;
     };
-    destination: {
-        iata_code: string;
-        name: string;
+    outbound: IgnavJourney;
+    inbound?: IgnavJourney | null;
+    legs?: IgnavJourney[];
+    cabin_class?: string;
+    bags?: {
+        carry_on?: number | null;
+        checked?: number | null;
     };
-    operating_carrier: {
-        name: string;
-        iata_code: string;
-        logo_symbol_url?: string | null;
-    };
-    stops: unknown[];
-    passengers: FlightPassenger[];
-};
-
-type FlightSlice = {
-    id: string;
-    duration: string;
-    origin: {
-        iata_code: string;
-        name: string;
-    };
-    destination: {
-        iata_code: string;
-        name: string;
-    };
-    segments: FlightSegment[];
-};
-
-type FlightOffer = {
-    id: string;
-    live_mode: boolean;
-    expires_at: string;
-    total_amount: string;
-    total_currency: string;
-    owner: {
-        name: string;
-        iata_code: string;
-        logo_symbol_url?: string | null;
-    };
-    slices: FlightSlice[];
+    has_mixed_carriers?: boolean;
+    ignav_id: string;
 };
 
 type TimeFilter = "any" | "morning" | "afternoon" | "evening";
@@ -120,11 +101,11 @@ const TIME_OPTIONS: {
     value: TimeFilter;
     range: string;
 }[] = [
-    { label: "Any Time", value: "any", range: "" },
-    { label: "Morning", value: "morning", range: "[6AM - 12PM]" },
-    { label: "Afternoon", value: "afternoon", range: "[12PM - 6PM]" },
-    { label: "Evening", value: "evening", range: "[6PM - 12AM]" },
-];
+        { label: "Any Time", value: "any", range: "" },
+        { label: "Morning", value: "morning", range: "[6AM - 12PM]" },
+        { label: "Afternoon", value: "afternoon", range: "[12PM - 6PM]" },
+        { label: "Evening", value: "evening", range: "[6PM - 12AM]" },
+    ];
 
 const DURATION_OPTIONS = [
     { label: "< 3h", value: "under3" },
@@ -341,15 +322,26 @@ function buildSearchURL(data: SearchData) {
 // ======================================
 
 function formatTime(date: string) {
-    return new Date(date).toLocaleTimeString("en-IN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-    });
+    const match = date.match(/T(\d{2}):(\d{2})/);
+
+    if (!match) return "--";
+
+    const hours = Number(match[1]);
+    const minutes = match[2];
+    const period = hours >= 12 ? "PM" : "AM";
+    const formattedHours = hours % 12 || 12;
+
+    return `${String(formattedHours).padStart(2, "0")}:${minutes} ${period}`;
 }
 
 function formatDate(date: string) {
-    return new Date(date).toLocaleDateString("en-IN", {
+    const datePart = date.slice(0, 10);
+
+    const [year, month, day] = datePart.split("-").map(Number);
+
+    if (!year || !month || !day) return "";
+
+    return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
         weekday: "short",
         day: "numeric",
         month: "short",
@@ -357,56 +349,56 @@ function formatDate(date: string) {
     });
 }
 
-function formatDuration(duration: string) {
-    const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?/);
-    if (!match) return duration;
+function formatDuration(minutes: number) {
+    if (!Number.isFinite(minutes) || minutes < 0) return "--";
 
-    const hours = Number(match[1] || 0);
-    const minutes = Number(match[2] || 0);
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
 
-    return `${hours > 0 ? `${hours}h ` : ""}${minutes > 0 ? `${minutes}m` : ""}`.trim();
+    return `${hours > 0 ? `${hours}h ` : ""}${remainingMinutes > 0 ? `${remainingMinutes}m` : ""}`.trim() ||
+        "0m";
 }
 
-function getDurationMinutes(duration: string) {
-    const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?/);
-    if (!match) return 0;
-
-    return Number(match[1] || 0) * 60 + Number(match[2] || 0);
+function getJourneyDuration(journey: IgnavJourney) {
+    return Number(journey.duration_minutes) || 0;
 }
 
-function getOfferDuration(offer: FlightOffer) {
-    return offer.slices.reduce(
-        (total, slice) => total + getDurationMinutes(slice.duration),
+function getJourneyStops(journey: IgnavJourney) {
+    return Math.max(0, (journey.segments?.length || 0) - 1);
+}
+
+function getJourneys(offer: IgnavItinerary): IgnavJourney[] {
+    if (offer.legs?.length) {
+        return offer.legs;
+    }
+
+    return [offer.outbound, ...(offer.inbound ? [offer.inbound] : [])].filter(
+        Boolean
+    ) as IgnavJourney[];
+}
+
+function getOfferDuration(offer: IgnavItinerary) {
+    return getJourneys(offer).reduce(
+        (total, journey) => total + getJourneyDuration(journey),
         0
     );
 }
 
-function getStops(slice: FlightSlice) {
+function getOfferStops(offer: IgnavItinerary) {
     return Math.max(
         0,
-        slice.segments.reduce(
-            (total, segment) => total + (segment.stops?.length || 0),
-            0
-        ) +
-        slice.segments.length -
-        1
+        ...getJourneys(offer).map((journey) => getJourneyStops(journey))
     );
 }
 
-function getOfferStops(offer: FlightOffer) {
-    return Math.max(0, ...offer.slices.map((slice) => getStops(slice)));
-}
+function getBaggageText(offer: IgnavItinerary, type: "checked" | "carry_on") {
+    const quantity = offer.bags?.[type];
 
-function getBaggage(offer: FlightOffer) {
-    return offer.slices?.[0]?.segments?.[0]?.passengers?.[0]?.baggages || [];
-}
+    if (quantity === null || quantity === undefined) {
+        return "Not specified";
+    }
 
-function getBaggageText(offer: FlightOffer, type: string) {
-    const baggage = getBaggage(offer).find((item) => item.type === type);
-
-    if (!baggage) return "Not specified";
-
-    return `${baggage.quantity} ${baggage.quantity === 1 ? "piece" : "pieces"}`;
+    return `${quantity} ${quantity === 1 ? "piece" : "pieces"}`;
 }
 
 function formatPrice(amount: string | number, currency: string) {
@@ -424,7 +416,10 @@ function formatPrice(amount: string | number, currency: string) {
 function getTimeFilter(date?: string): TimeFilter {
     if (!date) return "any";
 
-    const hour = new Date(date).getHours();
+    const match = date.match(/T(\d{2}):/);
+    if (!match) return "any";
+
+    const hour = Number(match[1]);
 
     if (hour >= 6 && hour < 12) return "morning";
     if (hour >= 12 && hour < 18) return "afternoon";
@@ -449,22 +444,38 @@ function getDurationFilter(minutes: number, filter: string) {
     return true;
 }
 
-function getAirlineDetails(offer: FlightOffer) {
-    const firstSegment = offer.slices?.[0]?.segments?.[0];
+function getAirlineDetails(offer: IgnavItinerary) {
+    const firstSegment = offer.outbound?.segments?.[0];
 
     return {
         name:
-            firstSegment?.operating_carrier?.name ||
-            offer.owner?.name ||
+            offer.outbound?.carrier ||
+            firstSegment?.operating_carrier_name ||
             "Unknown Airline",
-        code:
-            firstSegment?.operating_carrier?.iata_code ||
-            offer.owner?.iata_code ||
-            "",
+        code: firstSegment?.marketing_carrier_code || "",
     };
 }
 
-function getCheapestPriceForStops(offers: FlightOffer[], stops: number) {
+function getOfferAirlines(offer: IgnavItinerary) {
+    const airlines = new Set<string>();
+
+    getJourneys(offer).forEach((journey) => {
+        if (journey.carrier) airlines.add(journey.carrier);
+
+        journey.segments.forEach((segment) => {
+            if (segment.operating_carrier_name) {
+                airlines.add(segment.operating_carrier_name);
+            }
+        });
+    });
+
+    return airlines;
+}
+
+function getCheapestPriceForStops(
+    offers: IgnavItinerary[],
+    stops: number
+) {
     const matchingOffers = offers.filter(
         (offer) => getOfferStops(offer) === stops
     );
@@ -472,100 +483,224 @@ function getCheapestPriceForStops(offers: FlightOffer[], stops: number) {
     if (!matchingOffers.length) return null;
 
     return Math.min(
-        ...matchingOffers.map((offer) => Number(offer.total_amount))
+        ...matchingOffers.map((offer) => Number(offer.price.amount))
     );
+}
+
+function getAirlineLogo(code: string) {
+    if (!code) return "";
+
+    return `https://images.kiwi.com/airlines/64/${code}.png`;
 }
 
 // ======================================
 // FLIGHT JOURNEY
 // ======================================
 
+
 function FlightJourney({
-    slice,
+    journey,
     title,
 }: {
-    slice: FlightSlice;
+    journey: IgnavJourney;
     title: string;
 }) {
-    const firstSegment = slice.segments[0];
-    const lastSegment = slice.segments[slice.segments.length - 1];
+    const firstSegment = journey.segments[0];
+    const lastSegment = journey.segments[journey.segments.length - 1];
 
     if (!firstSegment || !lastSegment) return null;
 
-    const stops = getStops(slice);
+    const stops = getJourneyStops(journey);
 
     return (
         <div className="py-5">
-            <div className="mb-4 flex items-center justify-between gap-3">
-                <h4 className="text-sm font-semibold text-slate-900">
-                    {title}
-                </h4>
-                <span className="text-xs text-slate-500">
-                    {formatDate(firstSegment.departing_at)}
-                </span>
-            </div>
+            {/* JOURNEY HEADER */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h4 className="text-sm font-bold text-slate-900 sm:text-base">
+                        {title}
+                    </h4>
 
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
-                <div className="min-w-0">
-                    <p className="text-xl font-bold text-slate-900 sm:text-2xl">
-                        {formatTime(firstSegment.departing_at)}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-700">
-                        {firstSegment.origin.iata_code}
-                    </p>
-                    <p className="mt-1 max-w-36 truncate text-xs text-slate-500">
-                        {firstSegment.origin.name}
+                    <p className="mt-1 text-xs text-slate-500">
+                        {formatDate(firstSegment.departure_time_local)}
                     </p>
                 </div>
 
-                <div className="flex min-w-20 flex-col items-center sm:min-w-24">
-                    <span className="text-xs text-slate-500">
-                        {formatDuration(slice.duration)}
+                <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
+                        {formatDuration(getJourneyDuration(journey))}
                     </span>
-                    <div className="relative my-2 flex w-full items-center">
-                        <div className="h-px w-full bg-slate-300" />
-                        <Plane
-                            size={17}
-                            className="absolute left-1/2 bg-slate-50 text-[#E87536]"
-                        />
-                    </div>
+
                     <span
-                        className={`text-xs font-medium ${stops === 0 ? "text-emerald-600" : "text-slate-500"
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${stops === 0
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-orange-50 text-[#E87536]"
                             }`}
                     >
                         {stops === 0
                             ? "Non-stop"
-                            : `${stops} ${stops === 1 ? "stop" : "stops"}`}
+                            : `${stops} ${stops === 1 ? "Stop" : "Stops"}`}
                     </span>
-                </div>
-
-                <div className="min-w-0 text-right">
-                    <p className="text-xl font-bold text-slate-900 sm:text-2xl">
-                        {formatTime(lastSegment.arriving_at)}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-700">
-                        {lastSegment.destination.iata_code}
-                    </p>
-                    <p className="ml-auto mt-1 max-w-36 truncate text-xs text-slate-500">
-                        {lastSegment.destination.name}
-                    </p>
                 </div>
             </div>
 
-            {slice.segments.length > 1 && (
-                <div className="mt-4 space-y-2 border-l-2 border-orange-200 pl-4">
-                    {slice.segments.map((segment, index) => (
-                        <div key={segment.id} className="text-xs text-slate-500">
-                            Flight {index + 1}: {segment.origin.iata_code} to{" "}
-                            {segment.destination.iata_code} ·{" "}
-                            {segment.operating_carrier.name}
+            {/* FLIGHT SEGMENT CARDS */}
+            <div className="space-y-3">
+                {journey.segments.map((segment, index) => {
+                    const airline =
+                        segment.operating_carrier_name ||
+                        journey.carrier ||
+                        "Airline";
+
+                    return (
+                        <div key={`${segment.flight_number}-${index}`}>
+                            {/* CONNECTION INDICATOR */}
+                            {index > 0 && (
+                                <div className="flex items-center gap-3 py-2 pl-4">
+                                    <div className="h-7 border-l-2 border-dashed border-orange-300" />
+
+                                    <span className="rounded-full bg-orange-50 px-3 py-1 text-[11px] font-semibold text-[#E87536]">
+                                        Connection at{" "}
+                                        {segment.departure_airport}
+                                    </span>
+                                </div>
+                            )}
+
+                            {/* SEGMENT CARD */}
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-orange-200 hover:shadow-sm">
+                                {/* AIRLINE HEADER */}
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-white px-4 py-3">
+                                    <div className="flex items-center gap-2">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50">
+                                            <PlaneTakeoff
+                                                size={17}
+                                                className="text-[#E87536]"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <p className="text-xs font-bold text-slate-800">
+                                                {airline}
+                                            </p>
+
+                                            <p className="mt-0.5 text-[11px] text-slate-500">
+                                                {segment.marketing_carrier_code}{" "}
+                                                {segment.flight_number}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[10px] font-medium text-slate-600">
+                                        Segment {index + 1}
+                                    </span>
+                                </div>
+
+                                {/* ROUTE INFORMATION */}
+                                <div className="grid grid-cols-[1fr_1fr_1fr] items-center gap-2 px-4 py-5 sm:px-5">
+                                    {/* DEPARTURE */}
+                                    <div className="min-w-0">
+                                        <p className="text-xl font-bold text-slate-900 sm:text-2xl">
+                                            {formatTime(
+                                                segment.departure_time_local
+                                            )}
+                                        </p>
+
+                                        <p className="mt-1 text-base font-bold text-slate-800">
+                                            {segment.departure_airport}
+                                        </p>
+
+                                        <p className="mt-1 text-[10px] text-slate-500">
+                                            Departure
+                                        </p>
+                                    </div>
+
+                                    {/* DURATION */}
+                                    <div className="flex w-full flex-col items-center px-1 gap-3 ">
+                                        <span className="whitespace-nowrap text-[11px] font-medium text-slate-500">
+                                            {formatDuration(
+                                                segment.duration_minutes
+                                            )}
+                                        </span>
+
+                                        <div className="relative my-2 flex   w-full items-center">
+                                            <div className="h-px w-full bg-slate-300" />
+
+                                            <div className="absolute left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white">
+                                                <Plane
+                                                    size={18}
+                                                    className="text-[#E87536]"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <span className="whitespace-nowrap text-[10px] text-slate-400">
+                                            Direct segment
+                                        </span>
+                                    </div>
+
+                                    {/* ARRIVAL */}
+                                    <div className="min-w-0 text-right">
+                                        <p className="text-xl font-bold text-slate-900 sm:text-2xl">
+                                            {formatTime(
+                                                segment.arrival_time_local
+                                            )}
+                                        </p>
+
+                                        <p className="mt-1 text-base font-bold text-slate-800">
+                                            {segment.arrival_airport}
+                                        </p>
+
+                                        <p className="mt-1 text-[10px] text-slate-500">
+                                            Arrival
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* AIRCRAFT INFORMATION */}
+                                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 bg-slate-50 px-4 py-3 sm:px-5">
+                                    <div className="flex items-center gap-2 text-[11px] text-slate-600">
+                                        <Plane
+                                            size={13}
+                                            className="text-slate-400"
+                                        />
+                                        <span>
+                                            Aircraft:{" "}
+                                            <span className="font-medium text-slate-800">
+                                                {segment.aircraft || "Not specified"}
+                                            </span>
+                                        </span>
+                                    </div>
+
+                                    <div className="text-[11px] text-slate-600">
+                                        Flight:{" "}
+                                        <span className="font-medium text-slate-800">
+                                            {segment.marketing_carrier_code}{" "}
+                                            {segment.flight_number}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    ))}
-                </div>
-            )}
+                    );
+                })}
+            </div>
+
+            {/* JOURNEY SUMMARY */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E87536] bg-white px-4 py-3">                <span className="text-xs text-slate-500">
+                Total journey
+            </span>
+
+                <span className="text-xs font-bold text-slate-800">
+                    {firstSegment.departure_airport}{" "}
+                    → {lastSegment.arrival_airport}
+                    <span className="mx-2 text-slate-300">|</span>
+                    {formatDuration(getJourneyDuration(journey))}
+                </span>
+            </div>
         </div>
     );
 }
+
 
 // ======================================
 // MAIN SEARCH RESULTS PAGE
@@ -574,22 +709,15 @@ function FlightJourney({
 export default function SearchResultsPage() {
     const router = useRouter();
 
-    const [offers, setOffers] = useState<FlightOffer[]>([]);
+    const [offers, setOffers] = useState<IgnavItinerary[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
-    const [currentPage, setCurrentPage] = useState(1);
-    const pageSize = 10;
-
-    const [offerRequestId, setOfferRequestId] = useState<string | null>(null);
-    const [nextCursor, setNextCursor] = useState<string | null>(null);
-    const [hasMore, setHasMore] = useState(false);
-    const [pageCursors, setPageCursors] = useState<(string | null)[]>([null]);
 
     const [selectedOffer, setSelectedOffer] = useState<string | null>(null);
     const [expandedOffer, setExpandedOffer] = useState<string | null>(null);
 
     // FILTER STATES
+
     const [stopFilters, setStopFilters] = useState<string[]>([]);
     const [selectedAirlines, setSelectedAirlines] = useState<string[]>([]);
     const [departureTime, setDepartureTime] = useState<TimeFilter>("any");
@@ -601,8 +729,6 @@ export default function SearchResultsPage() {
     ]);
 
     const [showAllAirlines, setShowAllAirlines] = useState(false);
-
-    // MOBILE FILTER DRAWER
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
     const [openSections, setOpenSections] = useState<
@@ -625,21 +751,15 @@ export default function SearchResultsPage() {
 
     const priceLimits = useMemo(() => {
         if (!offers.length) {
-            return {
-                min: 100,
-                max: 1000000,
-            };
+            return { min: 100, max: 1000000 };
         }
 
         const prices = offers
-            .map((offer) => Number(offer.total_amount))
+            .map((offer) => Number(offer.price?.amount))
             .filter((price) => Number.isFinite(price) && price >= 0);
 
         if (!prices.length) {
-            return {
-                min: 100,
-                max: 1000000,
-            };
+            return { min: 100, max: 1000000 };
         }
 
         const min = Math.floor(Math.min(...prices));
@@ -651,7 +771,7 @@ export default function SearchResultsPage() {
         };
     }, [offers]);
 
-    const currency = offers[0]?.total_currency || "USD";
+    const currency = offers[0]?.price?.currency || "USD";
 
     // ======================================
     // AIRLINE OPTIONS
@@ -661,17 +781,8 @@ export default function SearchResultsPage() {
         const airlineMap = new Map<string, string>();
 
         offers.forEach((offer) => {
-            const details = getAirlineDetails(offer);
-
-            if (details.name) {
-                airlineMap.set(details.name, details.name);
-            }
-
-            offer.slices.forEach((slice) => {
-                slice.segments.forEach((segment) => {
-                    const name = segment.operating_carrier?.name;
-                    if (name) airlineMap.set(name, name);
-                });
+            getOfferAirlines(offer).forEach((name) => {
+                airlineMap.set(name, name);
             });
         });
 
@@ -744,188 +855,143 @@ export default function SearchResultsPage() {
     // FETCH FLIGHTS
     // ======================================
 
-    const fetchFlights = useCallback(
-        async (
-            data: SearchData,
-            pagination?: {
-                offerRequestId: string;
-                after: string | null;
-            }
-        ): Promise<boolean> => {
-            const isPageRequest = Boolean(pagination);
+    const fetchFlights = useCallback(async (data: SearchData) => {
+        setLoading(true);
+        setError("");
 
-            setLoading(true);
-            setError("");
+        setOffers([]);
+        setExpandedOffer(null);
+        setSelectedOffer(null);
 
-            if (!isPageRequest) {
-                setOffers([]);
-                setExpandedOffer(null);
-                setSelectedOffer(null);
-                setCurrentPage(1);
-                setOfferRequestId(null);
-                setNextCursor(null);
-                setHasMore(false);
-                setPageCursors([null]);
+        setStopFilters([]);
+        setSelectedAirlines([]);
+        setDepartureTime("any");
+        setReturnTime("any");
+        setDurationFilters([]);
+        setSortBy("price");
+        setShowAllAirlines(false);
+        setPriceRange([100, 1000000]);
 
-                setStopFilters([]);
-                setSelectedAirlines([]);
-                setDepartureTime("any");
-                setReturnTime("any");
-                setDurationFilters([]);
-                setSortBy("price");
-                setShowAllAirlines(false);
-                setPriceRange([100, 1000000]);
-            }
+        try {
+            const requestBody = buildIgnavRequest(data);
 
-            try {
-                const requestBody = pagination
-                    ? {
-                        offerRequestId: pagination.offerRequestId,
-                        after: pagination.after,
-                        limit: pageSize,
-                        sort: "total_amount",
-                    }
-                    : {
-                        ...data,
-                        limit: pageSize,
-                        sort: "total_amount",
-                    };
+            const response = await fetch("/api/flights/search", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(requestBody),
+                cache: "no-store",
+            });
 
-                const response = await fetch("/api/flights/search", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify(requestBody),
-                    cache: "no-store",
-                });
+            const result = await response.json();
 
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.error || "Unable to find flights.");
-                }
-
-                const fetchedOffers: FlightOffer[] = Array.isArray(result.offers)
-                    ? result.offers
-                    : [];
-
-                setOffers(fetchedOffers);
-
-                if (result.offerRequestId) {
-                    setOfferRequestId(String(result.offerRequestId));
-                } else if (!isPageRequest) {
-                    setOfferRequestId(null);
-                }
-
-                const returnedCursor = result.pagination?.nextCursor;
-
-                setNextCursor(
-                    typeof returnedCursor === "string" && returnedCursor.length
-                        ? returnedCursor
-                        : null
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.error || "Unable to find flights."
                 );
+            }
 
-                setHasMore(
-                    Boolean(result.pagination?.hasMore && returnedCursor)
-                );
+            const fetchedOffers: IgnavItinerary[] = Array.isArray(
+                result.itineraries
+            )
+                ? result.itineraries.filter(
+                    (item: IgnavItinerary) =>
+                        item &&
+                        item.ignav_id &&
+                        item.outbound?.segments?.length &&
+                        Number.isFinite(Number(item.price?.amount))
+                )
+                : [];
 
-                if (!isPageRequest && fetchedOffers.length > 0) {
-                    const prices = fetchedOffers
-                        .map((offer) => Number(offer.total_amount))
-                        .filter((price) => Number.isFinite(price) && price >= 0);
+   
+            setOffers(fetchedOffers);
 
-                    if (prices.length) {
-                        const minPrice = Math.floor(Math.min(...prices));
-                        const maxPrice = Math.ceil(Math.max(...prices));
-
-                        setPriceRange([
-                            minPrice,
-                            Math.max(maxPrice, minPrice + 1),
-                        ]);
-                    }
-                }
-
-                if (!fetchedOffers.length) {
-                    setError(
-                        isPageRequest
-                            ? "No more flights were returned for this page."
-                            : "No flights were found for your search. Try different dates or airports."
-                    );
-                    return false;
-                }
-
-                return true;
-            } catch (err) {
+            if (!fetchedOffers.length) {
                 setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Something went wrong while searching flights."
+                    "No flights were found for your search. Try different dates or airports."
                 );
                 return false;
-            } finally {
-                setLoading(false);
             }
-        },
-        []
-    );
+
+            const prices = fetchedOffers
+                .map((offer) => Number(offer.price.amount))
+                .filter((price) => Number.isFinite(price) && price >= 0);
+
+            if (prices.length) {
+                const minPrice = Math.floor(Math.min(...prices));
+                const maxPrice = Math.ceil(Math.max(...prices));
+
+                setPriceRange([
+                    minPrice,
+                    Math.max(maxPrice, minPrice + 1),
+                ]);
+            }
+
+            return true;
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Something went wrong while searching flights."
+            );
+
+            return false;
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     // ======================================
-    // PAGINATION
+    // BUILD IGNAV REQUEST
     // ======================================
 
-    const handleNextPage = useCallback(async () => {
-        if (!searchData || !offerRequestId || !nextCursor || !hasMore || loading) {
-            return;
+    function buildIgnavRequest(data: SearchData) {
+        const cabinClassMap: Record<string, string> = {
+            economy: "economy",
+            "premium economy": "premium_economy",
+            premium_economy: "premium_economy",
+            business: "business",
+            first: "first",
+        };
+
+        const commonPayload = {
+            adults: Number(data.adults || 1),
+            children: Number(data.children || 0),
+            infantsInSeat: 0,
+            infantsOnLap: Number(data.infants || 0),
+            cabinClass:
+                cabinClassMap[data.travelClass.trim().toLowerCase()] ||
+                "economy",
+        };
+
+        if (data.tripType === "multicity") {
+            return {
+                tripType: "multicity",
+                ...commonPayload,
+                legs: data.segments.map((segment) => ({
+                    origin: segment.from.trim().toUpperCase(),
+                    destination: segment.to.trim().toUpperCase(),
+                    departure_date: formatDateForURL(segment.departure),
+                })),
+            };
         }
 
-        const cursorForNextPage = nextCursor;
+        const segment = data.segments[0];
 
-        const success = await fetchFlights(searchData, {
-            offerRequestId,
-            after: cursorForNextPage,
-        });
-
-        if (success) {
-            setPageCursors((previous) => [
-                ...previous.slice(0, currentPage),
-                cursorForNextPage,
-            ]);
-            setCurrentPage((previous) => previous + 1);
-        }
-    }, [
-        searchData,
-        offerRequestId,
-        nextCursor,
-        hasMore,
-        loading,
-        fetchFlights,
-        currentPage,
-    ]);
-
-    const handlePreviousPage = useCallback(async () => {
-        if (!searchData || !offerRequestId || currentPage <= 1 || loading) {
-            return;
-        }
-
-        const cursorForPreviousPage = pageCursors[currentPage - 2] ?? null;
-
-        const success = await fetchFlights(searchData, {
-            offerRequestId,
-            after: cursorForPreviousPage,
-        });
-
-        if (success) {
-            setCurrentPage((previous) => Math.max(1, previous - 1));
-        }
-    }, [
-        searchData,
-        offerRequestId,
-        currentPage,
-        loading,
-        pageCursors,
-        fetchFlights,
-    ]);
+        return {
+            tripType: data.tripType,
+            ...commonPayload,
+            origin: segment.from.trim().toUpperCase(),
+            destination: segment.to.trim().toUpperCase(),
+            departureDate: formatDateForURL(segment.departure),
+            ...(data.tripType === "roundtrip"
+                ? {
+                    returnDate: formatDateForURL(data.returnDate),
+                }
+                : {}),
+        };
+    }
 
     // ======================================
     // INITIAL SEARCH
@@ -1011,13 +1077,13 @@ export default function SearchResultsPage() {
     // SELECT FLIGHT
     // ======================================
 
-    const handleSelectFlight = (offer: FlightOffer) => {
+    const handleSelectFlight = (offer: IgnavItinerary) => {
         if (!searchData) {
             setError("Search details are missing. Please search again.");
             return;
         }
 
-        setSelectedOffer(offer.id);
+        setSelectedOffer(offer.ignav_id);
 
         sessionStorage.setItem(
             "selectedFlightOffer",
@@ -1053,18 +1119,7 @@ export default function SearchResultsPage() {
 
         if (selectedAirlines.length > 0) {
             result = result.filter((offer) => {
-                const offerAirlines = new Set<string>();
-
-                if (offer.owner?.name) {
-                    offerAirlines.add(offer.owner.name);
-                }
-
-                offer.slices.forEach((slice) => {
-                    slice.segments.forEach((segment) => {
-                        const name = segment.operating_carrier?.name;
-                        if (name) offerAirlines.add(name);
-                    });
-                });
+                const offerAirlines = getOfferAirlines(offer);
 
                 return selectedAirlines.some((airline) =>
                     offerAirlines.has(airline)
@@ -1074,7 +1129,9 @@ export default function SearchResultsPage() {
 
         if (departureTime !== "any") {
             result = result.filter((offer) => {
-                const departure = offer.slices[0]?.segments[0]?.departing_at;
+                const departure =
+                    offer.outbound?.segments?.[0]?.departure_time_local;
+
                 return matchesTimeFilter(departure, departureTime);
             });
         }
@@ -1082,14 +1139,15 @@ export default function SearchResultsPage() {
         if (returnTime !== "any") {
             result = result.filter((offer) => {
                 const departure =
-                    offer.slices[1]?.segments[0]?.departing_at;
+                    offer.inbound?.segments?.[0]?.departure_time_local;
 
                 return matchesTimeFilter(departure, returnTime);
             });
         }
 
         result = result.filter((offer) => {
-            const price = Number(offer.total_amount);
+            const price = Number(offer.price.amount);
+
             return price >= priceRange[0] && price <= priceRange[1];
         });
 
@@ -1106,7 +1164,7 @@ export default function SearchResultsPage() {
         if (sortBy === "price") {
             result.sort(
                 (a, b) =>
-                    Number(a.total_amount) - Number(b.total_amount)
+                    Number(a.price.amount) - Number(b.price.amount)
             );
         }
 
@@ -1128,8 +1186,6 @@ export default function SearchResultsPage() {
         sortBy,
     ]);
 
-    const paginatedOffers = filteredOffers;
-
     // ======================================
     // PRICE SLIDER
     // ======================================
@@ -1147,10 +1203,7 @@ export default function SearchResultsPage() {
 
     const handleMinimumPrice = (value: number) => {
         setPriceRange(([_, max]) => [
-            Math.min(
-                Math.max(value, priceLimits.min),
-                max
-            ),
+            Math.min(Math.max(value, priceLimits.min), max),
             max,
         ]);
     };
@@ -1158,10 +1211,7 @@ export default function SearchResultsPage() {
     const handleMaximumPrice = (value: number) => {
         setPriceRange(([min]) => [
             min,
-            Math.max(
-                Math.min(value, priceLimits.max),
-                min
-            ),
+            Math.max(Math.min(value, priceLimits.max), min),
         ]);
     };
 
@@ -1198,7 +1248,7 @@ export default function SearchResultsPage() {
     // ======================================
 
     return (
-        <main className="min-h-screen overflow-x-hidden bg-[#f8fafc] pb-16">
+        <main className="min-h-screen bg-[#f8fafc] pb-16">
 
             {/* PAGE HEADER */}
 
@@ -1270,7 +1320,7 @@ export default function SearchResultsPage() {
 
             {/* SEARCH BAR */}
 
-            <div className="hidden md:flex mx-auto -mt-1 max-w-7xl px-3 pt-4 sm:px-4 sm:pt-5">
+            <div className="mx-auto -mt-1 hidden max-w-7xl px-3 pt-4 sm:px-4 sm:pt-5 md:flex">
                 <FlightSearchBar
                     key={JSON.stringify(searchData)}
                     initialData={searchData || undefined}
@@ -1280,7 +1330,7 @@ export default function SearchResultsPage() {
 
             {/* MAIN CONTENT */}
 
-            <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-4 px-3 py-5 sm:gap-6 sm:px-4 sm:py-8 lg:grid-cols-[250px_minmax(0,1fr)]">
+            <div className="mx-auto grid w-full  max-w-7xl grid-cols-1 items-start gap-4 px-3 py-5 sm:gap-6 sm:px-4 sm:py-8 lg:grid-cols-[250px_minmax(0,1fr)]">
 
                 {/* MOBILE BACKDROP */}
 
@@ -1293,20 +1343,18 @@ export default function SearchResultsPage() {
                     />
                 )}
 
-                {/* FILTER SIDEBAR / MOBILE DRAWER */}
+                {/* FILTER SIDEBAR */}
 
                 <aside
                     className={`
-                        h-fit border border-slate-200 bg-white px-4 py-4 shadow-sm
-                        lg:sticky lg:top-4 lg:block lg:w-full lg:rounded-2xl
-                        ${mobileFiltersOpen
-                            ? "fixed inset-y-0 left-0 z-50 block w-[min(88vw,360px)] overflow-y-auto rounded-none rounded-r-2xl border-y-0 border-l-0"
+        h-fit self-start border border-slate-200 bg-white px-4 py-4 shadow-sm
+        lg:sticky lg:top-6 lg:block lg:w-full lg:rounded-2xl
+        ${mobileFiltersOpen
+                            ? "fixed inset-y-0 left-0 z-50 block h-dvh w-[min(88vw,360px)]   overflow-y-auto overscroll-contain rounded-none rounded-r-2xl border-y-0 border-l-0"
                             : "hidden"
-                        }
-                    `}
+                        }   
+    `}
                 >
-                    {/* MOBILE DRAWER HEADER */}
-
                     <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 lg:hidden">
                         <div>
                             <h2 className="text-base font-bold text-slate-900">
@@ -1326,8 +1374,6 @@ export default function SearchResultsPage() {
                             <X size={18} />
                         </button>
                     </div>
-
-                    {/* DESKTOP FILTER HEADER */}
 
                     <div className="mb-3 hidden items-center justify-between lg:flex">
                         <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -1381,7 +1427,7 @@ export default function SearchResultsPage() {
                                                         ...matching.map(
                                                             (offer) =>
                                                                 Number(
-                                                                    offer.total_amount
+                                                                    offer.price.amount
                                                                 )
                                                         )
                                                     )
@@ -1474,9 +1520,7 @@ export default function SearchResultsPage() {
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            setShowAllAirlines(
-                                                !showAllAirlines
-                                            )
+                                            setShowAllAirlines(!showAllAirlines)
                                         }
                                         className="mt-2 text-xs font-medium text-slate-600 hover:text-[#E87536]"
                                     >
@@ -1579,7 +1623,7 @@ export default function SearchResultsPage() {
 
                     {/* PRICE RANGE */}
 
-                    <div className="border-b border-slate-200 py-3">
+                    <div className="border-b border-slate-200   py-3">
                         <FilterHeading
                             title="Price Range"
                             section="price"
@@ -1642,16 +1686,10 @@ export default function SearchResultsPage() {
 
                                 <div className="mt-3 flex items-center justify-between gap-2 text-[11px] font-medium text-slate-600">
                                     <span className="truncate">
-                                        {formatPrice(
-                                            priceRange[0],
-                                            currency
-                                        )}
+                                        {formatPrice(priceRange[0], currency)}
                                     </span>
                                     <span className="truncate">
-                                        {formatPrice(
-                                            priceRange[1],
-                                            currency
-                                        )}
+                                        {formatPrice(priceRange[1], currency)}
                                     </span>
                                 </div>
                             </div>
@@ -1704,9 +1742,7 @@ export default function SearchResultsPage() {
 
                             <button
                                 type="button"
-                                onClick={() =>
-                                    setMobileFiltersOpen(false)
-                                }
+                                onClick={() => setMobileFiltersOpen(false)}
                                 className="flex-[1.5] rounded-lg bg-[#E87536] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#d96529]"
                             >
                                 Apply Filters
@@ -1730,7 +1766,7 @@ export default function SearchResultsPage() {
                             <p className="mt-1 text-xs text-slate-500">
                                 {loading
                                     ? "Searching available flights..."
-                                    : `Showing ${filteredOffers.length} flights on page ${currentPage}`}
+                                    : `Showing ${filteredOffers.length} flights`}
                             </p>
                         </div>
 
@@ -1740,9 +1776,7 @@ export default function SearchResultsPage() {
 
                             <button
                                 type="button"
-                                onClick={() =>
-                                    setMobileFiltersOpen(true)
-                                }
+                                onClick={() => setMobileFiltersOpen(true)}
                                 className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-[#E87536] hover:text-[#E87536] lg:hidden"
                             >
                                 <SlidersHorizontal size={15} />
@@ -1824,7 +1858,7 @@ export default function SearchResultsPage() {
                         </div>
                     )}
 
-                    {/* EMPTY RESULTS */}
+                    {/* EMPTY FILTER RESULTS */}
 
                     {!loading && !error && filteredOffers.length === 0 && (
                         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center sm:p-8">
@@ -1856,66 +1890,67 @@ export default function SearchResultsPage() {
 
                     {!loading && !error && (
                         <div className="space-y-3">
-                            {paginatedOffers.map((offer) => {
-                                const outbound = offer.slices[0];
-                                const firstSegment = outbound?.segments[0];
+                            {filteredOffers.map((offer) => {
+                                const outbound = offer.outbound;
+                                const firstSegment = outbound?.segments?.[0];
 
                                 const lastSegment =
-                                    outbound?.segments[
+                                    outbound?.segments?.[
                                     outbound.segments.length - 1
                                     ];
 
                                 const stops = outbound
-                                    ? getStops(outbound)
+                                    ? getJourneyStops(outbound)
                                     : 0;
 
                                 const isExpanded =
-                                    expandedOffer === offer.id;
+                                    expandedOffer === offer.ignav_id;
 
                                 const selected =
-                                    selectedOffer === offer.id;
+                                    selectedOffer === offer.ignav_id;
 
                                 const airlineName =
-                                    firstSegment?.operating_carrier?.name ||
-                                    offer.owner.name;
+                                    outbound?.carrier ||
+                                    firstSegment?.operating_carrier_name ||
+                                    "Unknown Airline";
 
                                 const airlineCode =
-                                    firstSegment?.operating_carrier?.iata_code ||
-                                    offer.owner.iata_code;
+                                    firstSegment?.marketing_carrier_code || "";
 
                                 const airlineLogo =
-                                    firstSegment?.operating_carrier
-                                        ?.logo_symbol_url ||
-                                    offer.owner.logo_symbol_url;
+                                    getAirlineLogo(airlineCode);
 
                                 return (
                                     <article
-                                        key={offer.id}
-                                        className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-200 hover:border-slate-300 hover:shadow-sm"
+                                        key={offer.ignav_id}
+                                        className={`min-w-0 overflow-hidden rounded-xl border bg-white transition-all duration-200 ${isExpanded
+                                            ? "border-[#E87536] shadow-sm"
+                                            : "border-slate-200 hover:border-slate-300 hover:shadow-sm"
+                                            }`}
                                     >
 
                                         {/* MAIN CARD */}
 
-                                        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-4 p-3 sm:grid-cols-3 sm:gap-x-4 sm:px-5 sm:py-4 lg:grid-cols-[minmax(100px,1.1fr)_minmax(85px,0.9fr)_minmax(90px,1fr)_minmax(85px,0.9fr)_minmax(100px,0.9fr)] lg:gap-3">
+                                        <div className="grid sm:grid-cols-[minmax(20px,1.1fr)_minmax(85px,0.9fr)_minmax(90px,1fr)_minmax(85px,0.9fr)_minmax(100px,0.9fr)] items-center gap-x-2 gap-y-4 p-3 sm:grid-cols-3 sm:gap-x-4 sm:px-5 sm:py-4 lg:grid-cols-[minmax(100px,1.1fr)_minmax(85px,0.9fr)_minmax(90px,1fr)_minmax(85px,0.9fr)_minmax(100px,0.9fr)] lg:gap-3">
+
                                             {/* AIRLINE */}
 
-                                            <div className="col-span-3 flex min-w-0 items-center gap-2 border-b border-slate-100 pb-3 sm:col-span-1 sm:border-0 sm:pb-0">
-
-                                                {airlineLogo ? (<img
+                                            <div className="col-span-3 flex   items-center gap-2 border-b border-slate-100 pb-3 sm:col-span-1 sm:border-0 sm:pb-0">
+                                                <img
                                                     src={airlineLogo}
                                                     alt={airlineName}
-                                                    className="h-8 w-14 shrink-0 object-contain object-left sm:w-[85px]"
+                                                    onError={(event) => {
+                                                        event.currentTarget.style.display =
+                                                            "none";
+                                                    }}
+                                                    className="h-8 w-14 shrink-0 object-contain object-left  "
                                                 />
-                                                ) : (
-                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#E87536]">
-                                                        <PlaneTakeoff size={20} />
-                                                    </div>
-                                                )}
 
                                                 <div className="min-w-0">
                                                     <p className="truncate text-xs font-semibold text-slate-800 sm:text-sm">
                                                         {airlineName}
                                                     </p>
+
                                                     <p className="text-[10px] text-slate-500">
                                                         {airlineCode}
                                                     </p>
@@ -1926,44 +1961,60 @@ export default function SearchResultsPage() {
 
                                             <div className="min-w-0">
                                                 <p className="text-[10px] font-medium text-slate-500">
-                                                    {firstSegment?.origin.iata_code}
+                                                    {firstSegment?.departure_airport}
                                                 </p>
 
                                                 <p className="mt-1 text-sm font-bold text-slate-900 sm:text-base">
                                                     {firstSegment
-                                                        ? formatTime(firstSegment.departing_at)
+                                                        ? formatTime(
+                                                            firstSegment.departure_time_local
+                                                        )
                                                         : "--"}
                                                 </p>
 
                                                 <p className="mt-0.5 truncate text-[10px] text-slate-500">
                                                     {firstSegment
-                                                        ? formatDate(firstSegment.departing_at)
+                                                        ? formatDate(
+                                                            firstSegment.departure_time_local
+                                                        )
                                                         : ""}
                                                 </p>
                                             </div>
 
                                             {/* DURATION */}
 
-                                            <div className="flex min-w-[120px] flex-col items-center">
+                                            <div className="flex min-w-[120px] flex-col gap-4 items-center">
                                                 <span className="whitespace-nowrap text-[10px] font-medium text-slate-500">
-                                                    {outbound ? formatDuration(outbound.duration) : "--"}
+                                                    {outbound
+                                                        ? formatDuration(
+                                                            outbound.duration_minutes
+                                                        )
+                                                        : "--"}
                                                 </span>
 
-                                                <div className="relative my-2 flex w-full items-center">
+                                                <div className="relative my-2 flex   w-full items-center">
                                                     <div className="h-px w-full bg-slate-300" />
-                                                    <Plane
-                                                        size={15}
-                                                        className="absolute left-1/2 -translate-x-1/2 bg-white text-[#E87536]"
-                                                    />
+
+                                                    <div className="absolute left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white">
+                                                        <Plane
+                                                            size={18}
+                                                            className="text-[#E87536]"
+                                                        />
+                                                    </div>
                                                 </div>
 
                                                 <span
-                                                    className={`whitespace-nowrap text-[10px] font-medium sm:text-xs ${stops === 0 ? "text-emerald-600" : "text-[#E87536]"
+                                                    className={`whitespace-nowrap text-[10px] font-medium sm:text-xs ${stops === 0
+                                                        ? "text-emerald-600"
+                                                        : "text-[#E87536]"
                                                         }`}
                                                 >
                                                     {stops === 0
                                                         ? "Non Stop"
-                                                        : `${stops} ${stops === 1 ? "Stop" : "Stops"}`}
+                                                        : `${stops} ${stops === 1
+                                                            ? "Stop"
+                                                            : "Stops"
+                                                        }`}
                                                 </span>
                                             </div>
 
@@ -1971,18 +2022,22 @@ export default function SearchResultsPage() {
 
                                             <div className="min-w-0 text-right">
                                                 <p className="text-[10px] font-medium text-slate-500">
-                                                    {lastSegment?.destination.iata_code}
+                                                    {lastSegment?.arrival_airport}
                                                 </p>
 
                                                 <p className="mt-1 text-sm font-bold text-slate-900 sm:text-base">
                                                     {lastSegment
-                                                        ? formatTime(lastSegment.arriving_at)
+                                                        ? formatTime(
+                                                            lastSegment.arrival_time_local
+                                                        )
                                                         : "--"}
                                                 </p>
 
                                                 <p className="mt-0.5 truncate text-[10px] text-slate-500">
                                                     {lastSegment
-                                                        ? formatDate(lastSegment.arriving_at)
+                                                        ? formatDate(
+                                                            lastSegment.arrival_time_local
+                                                        )
                                                         : ""}
                                                 </p>
                                             </div>
@@ -1996,23 +2051,32 @@ export default function SearchResultsPage() {
                                                 <div className="min-w-0 sm:text-center">
                                                     <p className="text-base font-bold text-slate-900 sm:text-lg">
                                                         {formatPrice(
-                                                            offer.total_amount,
-                                                            offer.total_currency
+                                                            offer.price.amount,
+                                                            offer.price.currency
                                                         )}
                                                     </p>
 
                                                     <p className="text-[10px] text-slate-500">
                                                         Total price
+                                                        {offer.price.status ===
+                                                            "verified" && (
+                                                                <span className="ml-1 text-emerald-600">
+                                                                    · Verified
+                                                                </span>
+                                                            )}
                                                     </p>
                                                 </div>
 
                                                 {/* BUTTONS */}
 
                                                 <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-stretch">
-
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleSelectFlight(offer)}
+                                                        onClick={() =>
+                                                            handleSelectFlight(
+                                                                offer
+                                                            )
+                                                        }
                                                         className={`flex h-9 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 text-xs font-semibold text-white transition-colors ${selected
                                                             ? "bg-emerald-600"
                                                             : "bg-[#E87536] hover:bg-[#d96529]"
@@ -2026,7 +2090,9 @@ export default function SearchResultsPage() {
                                                         ) : (
                                                             <>
                                                                 Book Now
-                                                                <ArrowRight size={14} />
+                                                                <ArrowRight
+                                                                    size={14}
+                                                                />
                                                             </>
                                                         )}
                                                     </button>
@@ -2035,7 +2101,9 @@ export default function SearchResultsPage() {
                                                         type="button"
                                                         onClick={() =>
                                                             setExpandedOffer(
-                                                                isExpanded ? null : offer.id
+                                                                isExpanded
+                                                                    ? null
+                                                                    : offer.ignav_id
                                                             )
                                                         }
                                                         className="flex items-center justify-center gap-1 whitespace-nowrap text-[11px] font-medium text-slate-600 transition-colors hover:text-[#E87536] sm:text-xs"
@@ -2046,7 +2114,9 @@ export default function SearchResultsPage() {
 
                                                         <ChevronDown
                                                             size={14}
-                                                            className={`transition-transform ${isExpanded ? "rotate-180" : ""
+                                                            className={`transition-transform ${isExpanded
+                                                                ? "rotate-180"
+                                                                : ""
                                                                 }`}
                                                         />
                                                     </button>
@@ -2066,14 +2136,22 @@ export default function SearchResultsPage() {
                                                         <p className="text-sm font-semibold text-slate-800">
                                                             {airlineName}
                                                         </p>
+
                                                         <p className="mt-1 text-xs text-slate-500">
-                                                            Airline: {airlineCode}
+                                                            Airline:{" "}
+                                                            {airlineCode}
                                                         </p>
+
+                                                        {offer.has_mixed_carriers && (
+                                                            <p className="mt-1 text-xs text-amber-600">
+                                                                Multiple operating
+                                                                airlines
+                                                            </p>
+                                                        )}
                                                     </div>
 
-                                                    <span className="rounded-full bg-white px-3 py-1 text-[10px] font-medium text-slate-600">
-                                                        {firstSegment?.passengers?.[0]
-                                                            ?.cabin_class_marketing_name ||
+                                                    <span className="rounded-full bg-white px-3 py-1 text-[10px] font-medium capitalize text-slate-600">
+                                                        {offer.cabin_class ||
                                                             "Economy"}
                                                     </span>
                                                 </div>
@@ -2081,16 +2159,22 @@ export default function SearchResultsPage() {
                                                 {/* JOURNEYS */}
 
                                                 <div className="divide-y divide-slate-200">
-                                                    {offer.slices.map(
-                                                        (slice, index) => (
+                                                    {getJourneys(offer).map(
+                                                        (journey, index) => (
                                                             <FlightJourney
-                                                                key={slice.id}
-                                                                slice={slice}
+                                                                key={`${offer.ignav_id}-${index}`}
+                                                                journey={journey}
                                                                 title={
-                                                                    offer.slices.length > 1
-                                                                        ? index === 0
+                                                                    getJourneys(
+                                                                        offer
+                                                                    ).length > 1
+                                                                        ? index ===
+                                                                            0
                                                                             ? "Outbound Flight"
-                                                                            : "Return Flight"
+                                                                            : index ===
+                                                                                1
+                                                                                ? "Return Flight"
+                                                                                : `Flight ${index + 1}`
                                                                         : "Flight Details"
                                                                 }
                                                             />
@@ -2106,10 +2190,12 @@ export default function SearchResultsPage() {
                                                             size={18}
                                                             className="shrink-0 text-[#E87536]"
                                                         />
+
                                                         <div>
                                                             <p className="text-xs font-semibold text-slate-800">
                                                                 Checked Baggage
                                                             </p>
+
                                                             <p className="mt-1 text-[11px] text-slate-500">
                                                                 {getBaggageText(
                                                                     offer,
@@ -2124,10 +2210,12 @@ export default function SearchResultsPage() {
                                                             size={18}
                                                             className="shrink-0 text-[#E87536]"
                                                         />
+
                                                         <div>
                                                             <p className="text-xs font-semibold text-slate-800">
                                                                 Cabin Baggage
                                                             </p>
+
                                                             <p className="mt-1 text-[11px] text-slate-500">
                                                                 {getBaggageText(
                                                                     offer,
@@ -2137,7 +2225,6 @@ export default function SearchResultsPage() {
                                                         </div>
                                                     </div>
                                                 </div>
-
                                             </div>
                                         )}
                                     </article>
@@ -2145,54 +2232,6 @@ export default function SearchResultsPage() {
                             })}
                         </div>
                     )}
-
-                    {/* CURSOR PAGINATION */}
-
-                    {!loading &&
-                        !error &&
-                        offers.length > 0 &&
-                        (currentPage > 1 || hasMore) && (
-                            <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-3 py-4 sm:flex-row sm:px-4">
-                                <p className="text-xs text-slate-500">
-                                    Page{" "}
-                                    <span className="font-semibold text-slate-800">
-                                        {currentPage}
-                                    </span>
-                                    <span className="mx-2">·</span>
-                                    Showing{" "}
-                                    <span className="font-semibold text-slate-800">
-                                        {filteredOffers.length}
-                                    </span>{" "}
-                                    flights on this page
-                                </p>
-
-                                <div className="flex w-full items-center gap-2 sm:w-auto">
-                                    <button
-                                        type="button"
-                                        disabled={
-                                            currentPage === 1 || loading
-                                        }
-                                        onClick={handlePreviousPage}
-                                        className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 transition hover:border-[#E87536] hover:text-[#E87536] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
-                                    >
-                                        <ArrowLeft size={14} />
-                                        Previous
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        disabled={
-                                            !hasMore || !nextCursor || loading
-                                        }
-                                        onClick={handleNextPage}
-                                        className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 transition hover:border-[#E87536] hover:text-[#E87536] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
-                                    >
-                                        Next
-                                        <ArrowRight size={14} />
-                                    </button>
-                                </div>
-                            </div>
-                        )}
                 </section>
             </div>
         </main>

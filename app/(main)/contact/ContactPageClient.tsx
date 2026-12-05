@@ -35,17 +35,12 @@ const faqs = [
 ];
 
 const contactItems = [
-    {
-        icon: Plane,
-        title: "Our Email",
-        lines: ["support@exapmle.com"],
-    },
+ 
     {
         icon: MapPin,
         title: "Our Office",
         lines: [
-            "123 Travel Tower, MG Road,",
-            "New Delhi – 110001, India",
+            "447 Broadway, 2nd Floor, 3514, New York, NY 10013, New York, US"
         ],
     },
 ];

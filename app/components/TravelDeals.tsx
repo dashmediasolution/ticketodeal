@@ -12,39 +12,39 @@ import {
 const packages = [
     {
         id: 1,
-        title: "Kerala Getaway",
-        date: "Oct - Mar",
-        price: "₹14,999",
-        from: "DEL",
-        to: "COK",
-        image: "/images/destinations/kerala.webp",
+        title: "New York City Getaway",
+        date: "Apr - Jun",
+        price: "$499",
+        from: "LAX",
+        to: "JFK",
+    image: "https://images.unsplash.com/photo-1518391846015-55a9cc003b25",
     },
     {
         id: 2,
-        title: "Himachal Pradesh",
-        date: "Mar - Jun",
-        price: "₹19,999",
-        from: "DEL",
-        to: "IXC",
-        image: "/images/destinations/himachal.webp",
+        title: "Las Vegas Escape",
+        date: "Mar - May",
+        price: "$299",
+        from: "LAX",
+        to: "LAS",
+        image: "https://images.unsplash.com/photo-1605833556294-ea5c7a74f57d",
     },
     {
         id: 3,
-        title: "Andaman Nicobar",
-        date: "Oct - May",
-        price: "₹24,499",
-        from: "BOM",
-        to: "IXZ",
-        image: "/images/destinations/andaman.webp",
+        title: "Miami Beach Holiday",
+        date: "Nov - Apr",
+        price: "$399",
+        from: "JFK",
+        to: "MIA",
+        image: "https://images.unsplash.com/photo-1535498730771-e735b998cd64",
     },
     {
         id: 4,
-        title: "Rajasthan Royal Tour",
-        date: "Oct - Mar",
-        price: "₹27,499",
-        from: "DEL",
-        to: "JAI",
-        image: "/images/destinations/rajasthan.webp",
+        title: "San Francisco Explorer",
+        date: "Apr - Oct",
+        price: "$349",
+        from: "ORD",
+        to: "SFO",
+        image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29",
     },
 ];
 
@@ -52,7 +52,6 @@ export default function TravelDeals() {
     const router = useRouter();
 
     const handlePackageClick = (from: string, to: string) => {
-        // Calculate date only when the user clicks.
         const departureDate = new Date();
         departureDate.setDate(departureDate.getDate() + 7);
 
@@ -85,21 +84,18 @@ export default function TravelDeals() {
     return (
         <section className="w-[95%] bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
             <div className="mx-auto max-w-[1400px]">
-
                 {/* Header */}
                 <div className="mb-6 flex items-center justify-between gap-4">
                     <div>
                         <div className="mb-3 h-[2px] w-10 bg-[#E87536]" />
 
                         <h2 className="text-xl font-bold text-[#10234B] sm:text-xl md:text-2xl lg:text-3xl">
-                            Holiday Packages from{" "}
-                            <span className="text-[#E87536]">
-                                ₹14,999
-                            </span>
+                            USA Holiday Packages from{" "}
+                            <span className="text-[#E87536]">$299</span>
                         </h2>
 
                         <p className="mt-1.5 text-sm text-[#526078]">
-                            Discover incredible destinations across India
+                            Explore amazing destinations across the United States
                         </p>
                     </div>
                 </div>
@@ -117,13 +113,13 @@ export default function TravelDeals() {
                             className="group block min-w-0 w-full text-left"
                         >
                             <Card className="gap-0 overflow-hidden rounded-[22px] bg-white py-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-
                                 {/* Image */}
                                 <div className="relative h-[190px] overflow-hidden sm:h-[180px] lg:h-[160px] xl:h-[190px]">
                                     <Image
                                         src={item.image}
                                         alt={item.title}
                                         fill
+                                        unoptimized
                                         sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 25vw"
                                         className="object-cover transition-transform duration-500 group-hover:scale-110"
                                     />

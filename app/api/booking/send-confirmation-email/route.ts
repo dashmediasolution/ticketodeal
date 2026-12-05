@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import prisma from "@/lib/prisma";
+
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const BRAND_COLOR = "#E87536";
@@ -53,20 +54,88 @@ function money(amount: unknown, currency = "USD") {
     return `${currency} ${amount}`;
   }
 
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-  }).format(numericAmount);
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+    }).format(numericAmount);
+  } catch {
+    return `${currency} ${numericAmount.toFixed(2)}`;
+  }
 }
 
 function getPassengerName(traveler: any) {
-  return [traveler?.firstName, traveler?.lastName]
+  return [
+    traveler?.title,
+    traveler?.firstName,
+    traveler?.middleName,
+    traveler?.lastName,
+  ]
     .filter(Boolean)
     .join(" ") || "Passenger";
 }
 
 function getFlightDetails(booking: any) {
-  const slices = booking?.slices ?? booking?.offer?.slices ?? [];
+  const offer = booking?.offer;
+
+  // Ignav response structure
+  const ignavJourneys = [
+    offer?.outbound,
+    offer?.inbound,
+  ].filter(Boolean);
+
+  if (ignavJourneys.length > 0) {
+    return ignavJourneys.map((journey: any, index: number) => {
+      const segments = journey?.segments ?? [];
+      const firstSegment = segments[0];
+      const lastSegment = segments[segments.length - 1];
+
+      const originCode = firstSegment?.departure_airport || "";
+      const destinationCode = lastSegment?.arrival_airport || "";
+
+      const airlines = [
+        ...new Set(
+          segments
+            .map(
+              (segment: any) =>
+                segment?.operating_carrier_name ||
+                journey?.carrier ||
+                segment?.marketing_carrier_code
+            )
+            .filter(Boolean)
+        ),
+      ];
+
+      const flightNumbers = segments
+        .map((segment: any) => {
+          const code = segment?.marketing_carrier_code || "";
+          const number = segment?.flight_number || "";
+
+          return code && number ? `${code}${number}` : number;
+        })
+        .filter(Boolean);
+
+      return {
+        title: index === 0 ? "Departure Flight" : "Return Flight",
+        origin: originCode || "Departure",
+        destination: destinationCode || "Arrival",
+        originCode,
+        destinationCode,
+        departure:
+          firstSegment?.departure_time_local ||
+          firstSegment?.departure_time_utc,
+        arrival:
+          lastSegment?.arrival_time_local ||
+          lastSegment?.arrival_time_utc,
+        airline: airlines.join(", ") || "Airline not provided",
+        flightNumber: flightNumbers.join(", ") || "Not provided",
+        stops: Math.max(segments.length - 1, 0),
+      };
+    });
+  }
+
+  // Duffel / legacy response fallback
+  const slices = booking?.slices ?? offer?.slices ?? [];
 
   return slices.map((slice: any, index: number) => {
     const segments = slice?.segments ?? [];
@@ -86,21 +155,14 @@ function getFlightDetails(booking: any) {
       lastSegment?.destination?.iata_code ||
       "Arrival";
 
-    const departure =
-      firstSegment?.departing_at ||
-      slice?.departing_at;
-
-    const arrival =
-      lastSegment?.arriving_at ||
-      slice?.arriving_at;
-
     const airlines = [
       ...new Set(
         segments
-          .map((segment: any) =>
-            segment?.operating_carrier?.name ||
-            segment?.marketing_carrier?.name ||
-            segment?.airline?.name
+          .map(
+            (segment: any) =>
+              segment?.operating_carrier?.name ||
+              segment?.marketing_carrier?.name ||
+              segment?.airline?.name
           )
           .filter(Boolean)
       ),
@@ -129,8 +191,8 @@ function getFlightDetails(booking: any) {
       destination,
       originCode: firstSegment?.origin?.iata_code || "",
       destinationCode: lastSegment?.destination?.iata_code || "",
-      departure,
-      arrival,
+      departure: firstSegment?.departing_at || slice?.departing_at,
+      arrival: lastSegment?.arriving_at || slice?.arriving_at,
       airline: airlines.join(", ") || "Airline not provided",
       flightNumber: flightNumbers.join(", ") || "Not provided",
       stops: Math.max(segments.length - 1, 0),
@@ -211,7 +273,7 @@ function emailLayout(content: string) {
 
           <div style="background:#f8f9fb;padding:20px 30px;text-align:center;border-top:1px solid #eeeeee;">
             <div style="font-size:12px;color:#667085;">
-              Thank you for choosing us for your travel plans.
+              New booking notification for your travel team.
             </div>
             <div style="font-size:11px;color:#98a2b3;margin-top:7px;">
               This is an automated booking notification.
@@ -229,42 +291,55 @@ export async function POST(request: NextRequest) {
 
     if (!booking?.bookingIntentId || !booking?.contactEmail) {
       return NextResponse.json(
-        { success: false, message: "Invalid booking information." },
+        {
+          success: false,
+          message: "Invalid booking information.",
+        },
         { status: 400 }
       );
     }
-const savedBooking = await prisma.booking.findFirst({
-  where: {
-    bookingIntentId: booking.bookingIntentId,
-  },
-});
 
-if (!savedBooking) {
-  return NextResponse.json(
-    { success: false, message: "Booking not found." },
-    { status: 404 }
-  );
-}
+    const savedBooking = await prisma.booking.findFirst({
+      where: {
+        bookingIntentId: booking.bookingIntentId,
+      },
+    });
 
-const reference = escapeHtml(savedBooking.bookingReference);
+    if (!savedBooking) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Booking not found.",
+        },
+        { status: 404 }
+      );
+    }
+
     const adminEmail = process.env.ADMIN_EMAIL;
     const fromEmail = process.env.EMAIL_FROM;
 
     if (!adminEmail || !fromEmail || !process.env.RESEND_API_KEY) {
       return NextResponse.json(
-        { success: false, message: "Email service is not configured." },
+        {
+          success: false,
+          message: "Email service is not configured.",
+        },
         { status: 500 }
       );
     }
 
-     const customerName = escapeHtml(
+    const reference = escapeHtml(savedBooking.bookingReference);
+
+    const customerName = escapeHtml(
       booking.travelers?.length
         ? getPassengerName(booking.travelers[0])
         : "Customer"
     );
 
     const customerEmail = String(booking.contactEmail).trim();
-    const customerPhone = escapeHtml(booking.contactPhone || "Not provided");
+    const customerPhone = escapeHtml(
+      booking.contactPhone || "Not provided"
+    );
 
     const travelers = Array.isArray(booking.travelers)
       ? booking.travelers
@@ -273,12 +348,15 @@ const reference = escapeHtml(savedBooking.bookingReference);
     const flights = getFlightDetails(booking);
 
     const amount =
+      booking.total ??
       booking.totalAmount ??
       booking.total_amount ??
+      booking.offer?.price?.amount ??
       booking.offer?.total_amount;
 
     const currency =
       booking.currency ??
+      booking.offer?.price?.currency ??
       booking.total_currency ??
       booking.offer?.total_currency ??
       "USD";
@@ -290,17 +368,23 @@ const reference = escapeHtml(savedBooking.bookingReference);
       : `<p style="color:#667085;font-size:13px;">Flight details are not available.</p>`;
 
     const passengerSummary = travelers
-      .map((traveler: any, index: number) => `
-        <div style="padding:10px 0;border-bottom:1px solid #eeeeee;font-size:13px;">
-          <strong>Passenger ${index + 1}:</strong>
-          ${escapeHtml(getPassengerName(traveler))}
-        </div>
-      `)
+      .map(
+        (traveler: any, index: number) => `
+          <div style="padding:10px 0;border-bottom:1px solid #eeeeee;font-size:13px;">
+            <strong>Passenger ${index + 1}:</strong>
+            ${escapeHtml(getPassengerName(traveler))}
+            <br/>
+            <span style="color:#667085;">
+              ${escapeHtml(traveler?.email || "")}
+            </span>
+          </div>
+        `
+      )
       .join("");
 
-    // ADMIN EMAIL
     const adminHtml = emailLayout(`
       <h2 style="margin:0 0 8px;font-size:21px;">New Booking Request</h2>
+
       <p style="font-size:14px;color:#667085;margin:0 0 22px;">
         A new flight booking request has been received.
       </p>
@@ -350,84 +434,21 @@ const reference = escapeHtml(savedBooking.bookingReference);
       </p>
     `);
 
-    // CUSTOMER EMAIL
-    const customerHtml = emailLayout(`
-      <div style="text-align:center;margin-bottom:24px;">
-        <div style="width:54px;height:54px;line-height:54px;border-radius:50%;background:#e9f8ef;color:#16834a;font-size:27px;margin:0 auto 14px;">
-          ✓
-        </div>
-        <h2 style="font-size:22px;margin:0 0 8px;">Booking Request Received!</h2>
-        <p style="font-size:14px;color:#667085;margin:0;">
-          Hello ${customerName}, thank you for choosing us.
-        </p>
-      </div>
+    // Send only to admin. No passenger email is sent.
+    const result = await resend.emails.send({
+      from: fromEmail,
+      to: adminEmail,
+      subject: `New Flight Booking – ${savedBooking.bookingReference}`,
+      html: adminHtml,
+    });
 
-      
-
-      <h3 style="font-size:15px;margin-bottom:10px;">Your Flight Details</h3>
-      ${flightCards}
-
-      <div style="background:#f8f9fb;border-radius:10px;padding:16px;margin-top:20px;">
-        <table width="100%" cellpadding="6" style="font-size:13px;">
-          <tr>
-            <td style="color:#667085;">Passengers</td>
-            <td align="right"><strong>${passengerCount}</strong></td>
-          </tr>
-          <tr>
-            <td style="color:#667085;">Total Amount</td>
-            <td align="right"><strong>${escapeHtml(money(amount, currency))}</strong></td>
-          </tr>
-        </table>
-      </div>
-
-      <p style="font-size:14px;line-height:1.7;margin-top:24px;">
-        Our travel team has received your request and will review your booking
-        details. We will contact you regarding the next steps.
-      </p>
-
-      <div style="background:#fff8e8;border-left:4px solid #e5a329;padding:14px;margin-top:18px;font-size:12px;line-height:1.7;color:#775b20;">
-        <strong>Important:</strong> This email confirms receipt of your booking
-        request only. Your flight is not confirmed until the airline booking
-        is completed and your ticket has been successfully issued.
-      </div>
-
-      <p style="font-size:14px;margin-top:24px;">
-        Best regards,<br/>
-        <strong>Customer Support Team</strong>
-      </p>
-    `);
-
-    // Development mode: Resend test sender can only deliver to your verified account email.
-    const isDevelopment = process.env.NODE_ENV !== "production";
-
-    const adminRecipient = adminEmail;
-    const customerRecipient = isDevelopment ? adminEmail : customerEmail;
-
-    const results = await Promise.all([
-      resend.emails.send({
-        from: fromEmail,
-        to: adminRecipient,
-        subject: `New Flight Booking – ${booking.bookingReference}`,
-        html: adminHtml,
-      }),
-
-      resend.emails.send({
-        from: fromEmail,
-        to: customerRecipient,
-        subject: `Your Booking Request – ${booking.bookingReference}`,
-        html: customerHtml,
-      }),
-    ]);
-
-    const failedEmail = results.find((result) => result.error);
-
-    if (failedEmail?.error) {
-      console.error("BOOKING EMAIL ERROR:", failedEmail.error);
+    if (result.error) {
+      console.error("ADMIN BOOKING EMAIL ERROR:", result.error);
 
       return NextResponse.json(
         {
           success: false,
-          message: "Unable to send booking emails. Please try again.",
+          message: "Unable to send admin booking email. Please try again.",
         },
         { status: 500 }
       );
@@ -435,7 +456,7 @@ const reference = escapeHtml(savedBooking.bookingReference);
 
     return NextResponse.json({
       success: true,
-      message: "Booking emails sent successfully.",
+      message: "Admin booking notification sent successfully.",
     });
   } catch (error) {
     console.error("SEND BOOKING EMAIL ERROR:", error);
@@ -443,7 +464,7 @@ const reference = escapeHtml(savedBooking.bookingReference);
     return NextResponse.json(
       {
         success: false,
-        message: "Something went wrong while sending booking emails.",
+        message: "Something went wrong while sending booking email.",
       },
       { status: 500 }
     );

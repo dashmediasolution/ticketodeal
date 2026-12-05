@@ -17,7 +17,7 @@ import {
   Loader2,
   Mail,
   Phone,
-  Check
+  Check,
 } from "lucide-react";
 
 type Traveler = {
@@ -33,9 +33,9 @@ type Traveler = {
 };
 
 type BookingData = {
-  bookingIntentId: string;
-  offer: any;
-  searchData: any;
+  bookingIntentId?: string;
+  offer: Record<string, any>;
+  searchData: Record<string, any>;
   travelers: Traveler[];
   contactPhone?: string;
   contactEmail?: string;
@@ -47,12 +47,192 @@ type BookingData = {
   currency: string;
 };
 
-const ORANGE = "#ffa900";
+type Journey = {
+  segments?: Record<string, any>[];
+  carrier?: string | Record<string, any>;
+  duration?: string | number;
+  duration_minutes?: number;
+  departure_airport?: string | Record<string, any>;
+  arrival_airport?: string | Record<string, any>;
+};
 
-function formatPrice(amount: number | string, currency = "INR") {
+function getRecord(value: any): Record<string, any> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value
+    : {};
+}
+
+function getAirportCode(airport: any): string {
+  if (typeof airport === "string") return airport;
+
+  const value = getRecord(airport);
+
+  return (
+    value.iata_code ||
+    value.code ||
+    value.iata ||
+    value.airport_code ||
+    "—"
+  );
+}
+
+function getAirportName(airport: any): string {
+  if (typeof airport === "string") return airport;
+
+  const value = getRecord(airport);
+
+  return (
+    value.city_name ||
+    value.name ||
+    value.airport_name ||
+    value.city ||
+    getAirportCode(airport)
+  );
+}
+
+function getSegmentDeparture(segment: Record<string, any>): string {
+  return (
+    segment.departure_time_local ||
+    segment.departing_at ||
+    segment.departure_time ||
+    segment.departure_datetime ||
+    ""
+  );
+}
+
+function getSegmentArrival(segment: Record<string, any>): string {
+  return (
+    segment.arrival_time_local ||
+    segment.arriving_at ||
+    segment.arrival_time ||
+    segment.arrival_datetime ||
+    ""
+  );
+}
+
+function getSegmentOrigin(segment: Record<string, any>): any {
+  return (
+    segment.departure_airport ||
+    segment.origin ||
+    segment.from ||
+    null
+  );
+}
+
+function getSegmentDestination(segment: Record<string, any>): any {
+  return (
+    segment.arrival_airport ||
+    segment.destination ||
+    segment.to ||
+    null
+  );
+}
+
+function getCarrierName(value: any): string {
+  if (typeof value === "string") return value;
+
+  const carrier = getRecord(value);
+
+  return (
+    carrier.name ||
+    carrier.airline_name ||
+    carrier.display_name ||
+    ""
+  );
+}
+
+function getSegmentCarrier(segment: Record<string, any>): string {
+  return (
+    segment.operating_carrier_name ||
+    getCarrierName(segment.carrier) ||
+    getCarrierName(segment.operating_carrier) ||
+    getCarrierName(segment.marketing_carrier) ||
+    getCarrierName(segment.airline) ||
+    segment.marketing_carrier_code ||
+    "Airline"
+  );
+}
+
+function getFlightNumber(segment: Record<string, any>): string {
+  return (
+    segment.flight_number ||
+    segment.carrier_flight_number ||
+    segment.marketing_carrier_flight_number ||
+    ""
+  );
+}
+
+function getJourneys(offer: Record<string, any>): Journey[] {
+  if (Array.isArray(offer.legs) && offer.legs.length > 0) {
+    return offer.legs;
+  }
+
+  const journeys: Journey[] = [];
+
+  if (offer.outbound) journeys.push(offer.outbound);
+  if (offer.inbound) journeys.push(offer.inbound);
+
+  return journeys;
+}
+
+function getJourneyRoute(journey: Journey) {
+  const segments = Array.isArray(journey.segments)
+    ? journey.segments
+    : [];
+
+  const first = segments[0] || {};
+  const last = segments[segments.length - 1] || {};
+
+  const origin =
+    getSegmentOrigin(first) ||
+    journey.departure_airport;
+
+  const destination =
+    getSegmentDestination(last) ||
+    journey.arrival_airport;
+
+  return {
+    origin,
+    destination,
+    first,
+    last,
+    segments,
+  };
+}
+
+function getOfferPrice(offer: Record<string, any>): number {
+  const amount = offer.price?.amount;
+
+  const value = Number(amount);
+
+  return Number.isFinite(value) ? value : 0;
+}
+
+function getOfferCurrency(
+  offer: Record<string, any>,
+  bookingCurrency?: string
+): string {
+  return (
+    offer.price?.currency ||
+    offer.currency ||
+    bookingCurrency ||
+    ""
+  );
+}
+
+function formatPrice(
+  amount: number | string,
+  currency?: string
+): string {
   const value = Number(amount);
 
   if (!Number.isFinite(value)) return "—";
+
+  if (!currency) {
+    return new Intl.NumberFormat("en-IN", {
+      maximumFractionDigits: 2,
+    }).format(value);
+  }
 
   try {
     return new Intl.NumberFormat("en-IN", {
@@ -65,12 +245,34 @@ function formatPrice(amount: number | string, currency = "INR") {
   }
 }
 
-function formatDate(value?: string) {
-  if (!value) return "—";
+function getDateObject(value?: string): Date | null {
+  if (!value) return null;
+
+  // Ignav local airport time: 2026-12-05T15:50:00
+  const localMatch = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/
+  );
+
+  if (localMatch) {
+    return new Date(
+      Number(localMatch[1]),
+      Number(localMatch[2]) - 1,
+      Number(localMatch[3]),
+      Number(localMatch[4]),
+      Number(localMatch[5]),
+      Number(localMatch[6] || 0)
+    );
+  }
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return value;
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(value?: string): string {
+  const date = getDateObject(value);
+
+  if (!date) return "—";
 
   return date.toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -79,12 +281,10 @@ function formatDate(value?: string) {
   });
 }
 
-function formatTime(value?: string) {
-  if (!value) return "—";
+function formatTime(value?: string): string {
+  const date = getDateObject(value);
 
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return value;
+  if (!date) return "—";
 
   return date.toLocaleTimeString("en-IN", {
     hour: "2-digit",
@@ -93,26 +293,81 @@ function formatTime(value?: string) {
   });
 }
 
-function getDuration(start?: string, end?: string) {
+function formatDuration(value?: string | number): string {
+  if (value === undefined || value === null || value === "") {
+    return "";
+  }
+
+  if (typeof value === "number" || !Number.isNaN(Number(value))) {
+    const minutes = Number(value);
+
+    if (!Number.isFinite(minutes)) return "";
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    return `${hours}h ${remainingMinutes}m`;
+  }
+
+  const match = String(value).match(/PT(?:(\d+)H)?(?:(\d+)M)?/i);
+
+  if (match) {
+    return `${Number(match[1] || 0)}h ${Number(match[2] || 0)}m`;
+  }
+
+  return String(value);
+}
+
+function getDuration(start?: string, end?: string): string {
   if (!start || !end) return "";
 
-  const difference =
-    new Date(end).getTime() - new Date(start).getTime();
+  const startDate = getDateObject(start);
+  const endDate = getDateObject(end);
 
-  if (!Number.isFinite(difference) || difference <= 0) return "";
+  if (!startDate || !endDate) return "";
+
+  const difference =
+    endDate.getTime() - startDate.getTime();
+
+  if (difference <= 0) return "";
 
   const hours = Math.floor(difference / 3600000);
-  const minutes = Math.floor((difference % 3600000) / 60000);
+  const minutes = Math.floor(
+    (difference % 3600000) / 60000
+  );
 
   return `${hours}h ${minutes}m`;
 }
 
-function normalizePhone(phone: string) {
+function getJourneyDuration(journey: Journey): string {
+  const durationMinutes = (journey as Record<string, any>).duration_minutes;
+
+  if (durationMinutes !== undefined) {
+    return formatDuration(durationMinutes);
+  }
+
+  if (journey.duration) {
+    return formatDuration(journey.duration);
+  }
+
+  const { first, last } = getJourneyRoute(journey);
+
+  return getDuration(
+    getSegmentDeparture(first),
+    getSegmentArrival(last)
+  );
+}
+
+function normalizePhone(phone: string): string {
   return phone.trim().replace(/[\s()-]/g, "");
 }
 
-function isValidPhone(phone: string) {
+function isValidPhone(phone: string): boolean {
   return /^\+[1-9]\d{7,14}$/.test(phone);
+}
+
+function getSearchResultsUrl(): string {
+  return "/";
 }
 
 export default function PaymentPage() {
@@ -123,24 +378,33 @@ export default function PaymentPage() {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
 
-  // Load booking data
   useEffect(() => {
     try {
-      const storedData = sessionStorage.getItem("bookingReviewData");
+      const storedData = sessionStorage.getItem(
+        "bookingReviewData"
+      );
 
       if (!storedData) {
-        router.replace("/search-results?tripType=oneway&segments=%5B%7B%22from%22%3A%22DEL%22%2C%22to%22%3A%22DXB%22%2C%22departure%22%3A%222026-12-05%22%7D%5D&adults=1&children=0&infants=0&travelClass=Economy");
+        router.replace(getSearchResultsUrl());
         return;
       }
 
-      const parsedData = JSON.parse(storedData) as BookingData;
+      const parsedData = JSON.parse(
+        storedData
+      ) as BookingData;
+
+      const offer = getRecord(parsedData.offer);
+
+      const hasOfferId =
+        Boolean(offer.ignav_id) ||
+        Boolean(offer.id);
 
       if (
-        !parsedData.offer?.id ||
+        !hasOfferId ||
         !Array.isArray(parsedData.travelers) ||
         parsedData.travelers.length === 0
       ) {
-        router.replace("/search-results?tripType=oneway&segments=%5B%7B%22from%22%3A%22DEL%22%2C%22to%22%3A%22DXB%22%2C%22departure%22%3A%222026-12-05%22%7D%5D&adults=1&children=0&infants=0&travelClass=Economy");
+        router.replace(getSearchResultsUrl());
         return;
       }
 
@@ -148,7 +412,11 @@ export default function PaymentPage() {
         typeof parsedData.bookingIntentId !== "string" ||
         !parsedData.bookingIntentId.trim()
       ) {
-        parsedData.bookingIntentId = crypto.randomUUID();
+        parsedData.bookingIntentId =
+          typeof crypto !== "undefined" &&
+            typeof crypto.randomUUID === "function"
+            ? crypto.randomUUID()
+            : `booking-${Date.now()}`;
       }
 
       const savedPhone =
@@ -157,7 +425,9 @@ export default function PaymentPage() {
         "";
 
       parsedData.contactPhone =
-        typeof savedPhone === "string" ? savedPhone : "";
+        typeof savedPhone === "string"
+          ? savedPhone
+          : "";
 
       sessionStorage.setItem(
         "bookingReviewData",
@@ -165,8 +435,12 @@ export default function PaymentPage() {
       );
 
       setBooking(parsedData);
-    } catch (error) {
-      console.error("BOOKING INITIALIZATION ERROR:", error);
+    } catch (initializationError) {
+      console.error(
+        "BOOKING INITIALIZATION ERROR:",
+        initializationError
+      );
+
       setError("Unable to load booking details.");
     } finally {
       setLoading(false);
@@ -174,238 +448,165 @@ export default function PaymentPage() {
   }, [router]);
 
   const offer = booking?.offer;
-  const slices = offer?.slices || [];
+  const journeys = offer ? getJourneys(offer) : [];
 
   const contactEmail =
     booking?.contactEmail ||
     booking?.searchData?.contactEmail ||
-    booking?.travelers?.find((traveler) => traveler.email)?.email ||
+    booking?.travelers?.find(
+      (traveler) => traveler.email
+    )?.email ||
     "";
 
   const contactPhone = booking?.contactPhone || "";
 
-  // Save booking details and navigate to confirmation
- 
+  const fare = offer ? getOfferPrice(offer) : 0;
 
-const handleProceedToPay = async () => {
-  if (!booking || processing) return;
+  const currency = offer
+    ? getOfferCurrency(offer, booking?.currency)
+    : booking?.currency || "";
 
-  setError("");
+  const total = Number.isFinite(Number(booking?.total))
+    ? Number(booking?.total)
+    : fare;
 
-  if (!booking.bookingIntentId) {
-    setError("Booking session is invalid. Please return to flight review.");
-    return;
-  }
+  const handleProceedToPay = async () => {
+    if (!booking || processing) return;
 
-  if (!contactEmail.trim()) {
-    setError("Please provide a contact email address.");
-    return;
-  }
+    setError("");
 
-  const normalizedPhone = normalizePhone(contactPhone);
+    if (!booking.bookingIntentId) {
+      setError(
+        "Booking session is invalid. Please return to flight review."
+      );
+      return;
+    }
 
-  if (!isValidPhone(normalizedPhone)) {
-    setError(
-      "A valid contact phone number with country code is required. Example: +919876543210."
+    if (!contactEmail.trim()) {
+      setError("Please provide a contact email address.");
+      return;
+    }
+
+    const normalizedPhone = normalizePhone(contactPhone);
+
+    if (!isValidPhone(normalizedPhone)) {
+      setError(
+        "A valid contact phone number with country code is required. Example: +919876543210."
+      );
+      return;
+    }
+
+    const incompleteTraveler = booking.travelers.some(
+      (traveler) =>
+        !traveler.firstName?.trim() ||
+        !traveler.lastName?.trim() ||
+        !traveler.dob ||
+        !traveler.gender?.trim()
     );
-    return;
-  }
 
-  const incompleteTraveler = booking.travelers.some(
-    (traveler) =>
-      !traveler.firstName?.trim() ||
-      !traveler.lastName?.trim() ||
-      !traveler.dob ||
-      !traveler.gender?.trim()
-  );
-
-  if (incompleteTraveler) {
-    setError("Please complete all passenger information.");
-    return;
-  }
-
-  try {
-    setProcessing(true);
-
-    const updatedBooking: BookingData = {
-      ...booking,
-      contactPhone: normalizedPhone,
-      contactEmail: contactEmail.trim(),
-    };
-
-    const saveResponse = await fetch("/api/booking", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        bookingIntentId: updatedBooking.bookingIntentId,
-        flightDetails: updatedBooking.offer,
-        passengerDetails: updatedBooking.travelers,
-        contactEmail: updatedBooking.contactEmail,
-        contactPhone: updatedBooking.contactPhone,
-        totalPrice: Number(updatedBooking.total),
-        currency: updatedBooking.currency,
-      }),
-    });
-
-    const saveResult = await saveResponse.json();
-
-    if (!saveResponse.ok) {
-      throw new Error(
-        saveResult.message || "Unable to save booking details."
-      );
+    if (incompleteTraveler) {
+      setError("Please complete all passenger information.");
+      return;
     }
 
-    if (!saveResult.bookingReference) {
-      throw new Error(
-        "Booking was saved, but the booking reference was not returned."
-      );
-    }
+    try {
+      setProcessing(true);
 
-    const response = await fetch(
-      "/api/booking/send-confirmation-email",
-      {
+      const updatedBooking: BookingData = {
+        ...booking,
+        contactPhone: normalizedPhone,
+        contactEmail: contactEmail.trim(),
+        currency,
+      };
+
+      sessionStorage.setItem(
+        "bookingReviewData",
+        JSON.stringify(updatedBooking)
+      );
+
+      const saveResponse = await fetch("/api/booking", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          booking: updatedBooking,
+          bookingIntentId:
+            updatedBooking.bookingIntentId,
+          flightDetails: updatedBooking.offer,
+          passengerDetails: updatedBooking.travelers,
+          contactEmail: updatedBooking.contactEmail,
+          contactPhone: updatedBooking.contactPhone,
+          totalPrice: Number(updatedBooking.total),
+          currency: updatedBooking.currency,
         }),
+      });
+
+      const saveResult = await saveResponse.json();
+
+      if (!saveResponse.ok) {
+        throw new Error(
+          saveResult.message ||
+          "Unable to save booking details."
+        );
       }
-    );
 
-    const result = await response.json();
+      if (!saveResult.bookingReference) {
+        throw new Error(
+          "Booking was saved, but the booking reference was not returned."
+        );
+      }
 
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Unable to send booking confirmation emails."
+      const emailResponse = await fetch(
+        "/api/booking/send-confirmation-email",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            booking: updatedBooking,
+          }),
+        }
       );
+
+      const emailResult = await emailResponse.json();
+
+      if (!emailResponse.ok || !emailResult.success) {
+        throw new Error(
+          emailResult.message ||
+          "Unable to send booking confirmation emails."
+        );
+      }
+
+      const confirmationData = {
+        ...updatedBooking,
+        bookingId: saveResult.bookingId,
+        bookingReference: saveResult.bookingReference,
+      };
+
+      sessionStorage.setItem(
+        "bookingConfirmationData",
+        JSON.stringify(confirmationData)
+      );
+
+      router.push(
+        `/booking/confirmation/${updatedBooking.bookingIntentId}`
+      );
+    } catch (processingError) {
+      console.error(
+        "BOOKING CONFIRMATION ERROR:",
+        processingError
+      );
+
+      setError(
+        processingError instanceof Error
+          ? processingError.message
+          : "Unable to continue. Please try again."
+      );
+
+      setProcessing(false);
     }
-    const confirmationData = {
-      ...updatedBooking,
-      bookingId: saveResult.bookingId,
-      bookingReference: saveResult.bookingReference,
-    };
-
-    sessionStorage.setItem(
-      "bookingConfirmationData",
-      JSON.stringify(confirmationData)
-    );
-
-    router.push(
-      `/booking/confirmation/${updatedBooking.bookingIntentId}`
-    );
-  } catch (error) {
-    console.error("BOOKING CONFIRMATION ERROR:", error);
-
-    setError(
-      error instanceof Error
-        ? error.message
-        : "Unable to continue. Please try again."
-    );
-
-    setProcessing(false);
-  }
-};
-
-
-
-
-// const handleProceedToPay = async () => {
-//   if (!booking || processing) return;
-
-//   setError("");
-
-//   if (!booking.bookingIntentId) {
-//     setError("Booking session is invalid. Please return to flight review.");
-//     return;
-//   }
-
-//   if (!contactEmail.trim()) {
-//     setError("Please provide a contact email address.");
-//     return;
-//   }
-
-//   const normalizedPhone = normalizePhone(contactPhone);
-
-//   if (!isValidPhone(normalizedPhone)) {
-//     setError(
-//       "A valid contact phone number with country code is required. Example: +919876543210."
-//     );
-//     return;
-//   }
-
-//   const incompleteTraveler = booking.travelers.some(
-//     (traveler) =>
-//       !traveler.firstName?.trim() ||
-//       !traveler.lastName?.trim() ||
-//       !traveler.dob ||
-//       !traveler.gender?.trim()
-//   );
-
-//   if (incompleteTraveler) {
-//     setError("Please complete all passenger information.");
-//     return;
-//   }
-
-//   try {
-//     setProcessing(true);
-
-//     const updatedBooking: BookingData = {
-//       ...booking,
-//       contactPhone: normalizedPhone,
-//       contactEmail: contactEmail.trim(),
-//     };
-
-//     // Send confirmation emails
-//     const response = await fetch(
-//       "/api/booking/send-confirmation-email",
-//       {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({
-//           booking: updatedBooking,
-//         }),
-//       }
-//     );
-
-//     const result = await response.json();
-
-//     if (!response.ok || !result.success) {
-//       throw new Error(
-//         result.message || "Unable to send booking confirmation emails."
-//       );
-//     }
-
-//     // Store booking details in sessionStorage temporarily
-//     const confirmationData = {
-//       ...updatedBooking,
-//     };
-
-//     sessionStorage.setItem(
-//       "bookingConfirmationData",
-//       JSON.stringify(confirmationData)
-//     );
-
-//     router.push(
-//       `/booking/confirmation/${updatedBooking.bookingIntentId}`
-//     );
-//   } catch (error) {
-//     console.error("BOOKING CONFIRMATION ERROR:", error);
-
-//     setError(
-//       error instanceof Error
-//         ? error.message
-//         : "Unable to continue. Please try again."
-//     );
-
-//     setProcessing(false);
-//   }
-// };
+  };
 
   if (loading) {
     return (
@@ -415,17 +616,17 @@ const handleProceedToPay = async () => {
     );
   }
 
-  if (!booking) {
+  if (!booking || !offer) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4">
         <AlertCircle className="h-8 w-8 text-red-500" />
 
-        <p className="text-sm text-gray-600">
+        <p className="text-center text-sm text-gray-600">
           {error || "Booking details could not be loaded."}
         </p>
 
         <button
-          onClick={() => router.push("/search-flights")}
+          onClick={() => router.push("/")}
           className="rounded-lg bg-orange-500 px-5 py-2 text-sm font-semibold text-white"
         >
           Search flights
@@ -466,70 +667,64 @@ const handleProceedToPay = async () => {
           </div>
         </div>
 
- {/* Progress Stepper */}
-<div className="mx-auto mb-6 w-full max-w-3xl px-3 sm:px-4">
-    <div className="flex w-full items-center rounded-full border border-orange-100 bg-white px-2 py-2 shadow-sm sm:px-4 sm:py-2.5">
+        {/* Progress Stepper */}
+        <div className="mx-auto mb-6 w-full max-w-3xl px-3 sm:px-4">
+          <div className="flex w-full items-center rounded-full border border-orange-100 bg-white px-2 py-2 shadow-sm sm:px-4 sm:py-2.5">
 
-        {/* Step 1 - Search */}
-        <div className="flex shrink-0 items-center gap-1.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
                 <Check size={14} strokeWidth={2.5} />
-            </div>
-            <span className="hidden text-xs font-medium text-slate-700 sm:block">
+              </div>
+              <span className="hidden text-xs font-medium text-slate-700 sm:block">
                 Search
-            </span>
-        </div>
-
-        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
-
-        {/* Step 2 - Select */}
-        <div className="flex shrink-0 items-center gap-1.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
-                <Check size={14} strokeWidth={2.5} />
+              </span>
             </div>
-            <span className="hidden text-xs font-medium text-slate-700 sm:block">
+
+            <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
+              </div>
+              <span className="hidden text-xs font-medium text-slate-700 sm:block">
                 Select
-            </span>
-        </div>
-
-        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
-
-        {/* Step 3 - Your Trip */}
-        <div className="flex shrink-0 items-center gap-1.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
-                <Check size={14} strokeWidth={2.5} />
+              </span>
             </div>
-            <span className="hidden whitespace-nowrap text-xs font-medium text-slate-700 sm:block">
+
+            <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                <Check size={14} strokeWidth={2.5} />
+              </div>
+              <span className="hidden whitespace-nowrap text-xs font-medium text-slate-700 sm:block">
                 Your Trip
-            </span>
-        </div>
-
-        <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
-
-        {/* Step 4 - Review Details */}
-        <div className="flex shrink-0 items-center gap-1.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
-                <Check size={14} strokeWidth={2.5} />
+              </span>
             </div>
-            <span className="hidden whitespace-nowrap text-xs font-medium text-slate-700 sm:block">
+
+            <div className="mx-1.5 h-px min-w-2 flex-1 bg-[#E87536]/40 sm:mx-3" />
+
+           <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-1.5 py-1 sm:gap-2 sm:px-3">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-[10px] font-bold text-white sm:h-7 sm:w-7">
+                4
+              </div>
+              <span className="hidden whitespace-nowrap text-[10px] font-semibold text-white sm:inline md:text-xs">
                 Review Details
-            </span>
-        </div>
-
-        <div className="mx-1.5 h-px min-w-2 flex-1 bg-slate-200 sm:mx-3" />
-
-        {/* Step 5 - Active Confirmation */}
-        <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-1.5 py-1 sm:gap-2 sm:px-3">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E87536] text-[10px] font-bold text-white sm:h-7 sm:w-7">
-                5
+              </span>
             </div>
-            <span className="hidden  md:inline whitespace-nowrap text-[10px] font-semibold text-white sm:text-xs">
-                 <span>Confirmation</span>
-            </span>
-        </div>
+            <div className="mx-1.5 h-px min-w-2 flex-1 bg-slate-200 sm:mx-3" />
 
-    </div>
-</div>
+              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E87536] text-white sm:h-8 sm:w-8">
+                5
+              </div>
+              <span className="hidden whitespace-nowrap text-xs font-medium text-slate-700 sm:block">
+               Confirmation
+              </span>
+            </div>
+
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
 
@@ -549,130 +744,203 @@ const handleProceedToPay = async () => {
                   </h2>
 
                   <p className="text-xs text-gray-500">
-                    Your selected itinerary
+                    Your selected Ignav itinerary
                   </p>
                 </div>
               </div>
 
               <div className="p-5">
-                {slices.map((slice: any, index: number) => {
-                  const firstSegment = slice.segments?.[0];
+                {journeys.length > 0 ? (
+                  journeys.map((journey, index) => {
+                    const {
+                      origin,
+                      destination,
+                      first,
+                      last,
+                      segments,
+                    } = getJourneyRoute(journey);
 
-                  const lastSegment =
-                    slice.segments?.[slice.segments.length - 1];
+                    const airline =
+                      getSegmentCarrier(first) !== "Airline"
+                        ? getSegmentCarrier(first)
+                        : getCarrierName(journey.carrier) || "Airline";
 
-                  const airline =
-                    firstSegment?.marketing_carrier?.name ||
-                    firstSegment?.operating_carrier?.name ||
-                    "Airline";
+                    const flightNumber =
+                      getFlightNumber(first);
 
-                  const flightNumber =
-                    firstSegment?.marketing_carrier_flight_number || "";
+                    const departure =
+                      getSegmentDeparture(first);
 
-                  return (
-                    <div
-                      key={slice.id || index}
-                      className={
-                        index > 0
-                          ? "mt-6 border-t border-gray-100 pt-6"
-                          : ""
-                      }
-                    >
-                      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-md bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-                          {index === 0 ? "Outbound flight" : "Return flight"}
-                        </span>
+                    const arrival =
+                      getSegmentArrival(last);
 
-                        <span className="text-xs text-gray-500">
-                          {slice.segments?.length || 0} segment(s)
-                        </span>
-                      </div>
+                    return (
+                      <div
+                        key={
+                          offer.ignav_id
+                            ? `${offer.ignav_id}-${index}`
+                            : index
+                        }
+                        className={
+                          index > 0
+                            ? "mt-6 border-t border-gray-100 pt-6"
+                            : ""
+                        }
+                      >
+                        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded-md bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
+                            {journeys.length > 1
+                              ? index === 0
+                                ? "Outbound flight"
+                                : index === 1
+                                  ? "Return flight"
+                                  : `Flight ${index + 1}`
+                              : "Your flight"}
+                          </span>
 
-                      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-
-                        {/* Departure */}
-                        <div className="flex-1">
-                          <p className="text-2xl font-bold text-gray-900">
-                            {formatTime(firstSegment?.departing_at)}
-                          </p>
-
-                          <p className="mt-1 text-sm font-semibold text-gray-800">
-                            {slice.origin?.iata_code}
-                          </p>
-
-                          <p className="mt-1 text-xs text-gray-500">
-                            {slice.origin?.city_name ||
-                              slice.origin?.name ||
-                              ""}
-                          </p>
-
-                          <p className="mt-1 text-xs text-gray-400">
-                            {formatDate(firstSegment?.departing_at)}
-                          </p>
+                          <span className="text-xs text-gray-500">
+                            {segments.length} segment(s)
+                          </span>
                         </div>
 
-                        {/* Duration */}
-                        <div className="flex flex-1 flex-col items-center">
-                          <p className="mb-2 text-xs text-gray-500">
-                            {getDuration(
-                              firstSegment?.departing_at,
-                              lastSegment?.arriving_at
-                            )}
-                          </p>
+                        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
-                          <div className="flex w-full items-center gap-2">
-                            <div className="h-2 w-2 rounded-full border-2 border-orange-500" />
+                          {/* Departure */}
+                          <div className="flex-1">
+                            <p className="text-2xl font-bold text-gray-900">
+                              {formatTime(departure)}
+                            </p>
 
-                            <div className="relative h-px flex-1 bg-gray-300">
-                              <Plane className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2   bg-white text-orange-500" />
-                            </div>
+                            <p className="mt-1 text-sm font-semibold text-gray-800">
+                              {getAirportCode(origin)}
+                            </p>
 
-                            <div className="h-2 w-2 rounded-full bg-orange-500" />
+                            <p className="mt-1 text-xs text-gray-500">
+                              {getAirportName(origin)}
+                            </p>
+
+                            <p className="mt-1 text-xs text-gray-400">
+                              {formatDate(departure)}
+                            </p>
                           </div>
 
-                          <p className="mt-2 text-xs text-gray-500">
-                            {slice.segments?.length > 1
-                              ? `${slice.segments.length - 1} stop(s)`
-                              : "Non-stop"}
-                          </p>
+                          {/* Duration */}
+                          <div className="flex flex-1 flex-col items-center">
+                            <p className="mb-2 text-xs text-gray-500">
+                              {getJourneyDuration(journey)}
+                            </p>
+
+                            <div className="flex w-full items-center gap-2">
+                              <div className="h-2 w-2 rounded-full border-2 border-orange-500" />
+
+                              <div className="relative h-px flex-1 bg-gray-300">
+                                <Plane className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-white text-orange-500" />
+                              </div>
+
+                              <div className="h-2 w-2 rounded-full bg-orange-500" />
+                            </div>
+
+                            <p className="mt-2 text-xs text-gray-500">
+                              {segments.length > 1
+                                ? `${segments.length - 1} stop(s)`
+                                : "Non-stop"}
+                            </p>
+                          </div>
+
+                          {/* Arrival */}
+                          <div className="flex-1 sm:text-right">
+                            <p className="text-2xl font-bold text-gray-900">
+                              {formatTime(arrival)}
+                            </p>
+
+                            <p className="mt-1 text-sm font-semibold text-gray-800">
+                              {getAirportCode(destination)}
+                            </p>
+
+                            <p className="mt-1 text-xs text-gray-500">
+                              {getAirportName(destination)}
+                            </p>
+
+                            <p className="mt-1 text-xs text-gray-400">
+                              {formatDate(arrival)}
+                            </p>
+                          </div>
                         </div>
 
-                        {/* Arrival */}
-                        <div className="flex-1 sm:text-right">
-                          <p className="text-2xl font-bold text-gray-900">
-                            {formatTime(lastSegment?.arriving_at)}
-                          </p>
+                        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4 text-xs text-gray-500">
+                          <span className="font-semibold text-gray-800">
+                            {airline}
+                          </span>
 
-                          <p className="mt-1 text-sm font-semibold text-gray-800">
-                            {slice.destination?.iata_code}
-                          </p>
+                          {flightNumber && (
+                            <span>{flightNumber}</span>
+                          )}
 
-                          <p className="mt-1 text-xs text-gray-500">
-                            {slice.destination?.city_name ||
-                              slice.destination?.name ||
-                              ""}
-                          </p>
-
-                          <p className="mt-1 text-xs text-gray-400">
-                            {formatDate(lastSegment?.arriving_at)}
-                          </p>
+                          {first.aircraft && (
+                            <span>
+                              {typeof first.aircraft === "string"
+                                ? first.aircraft
+                                : first.aircraft.name || ""}
+                            </span>
+                          )}
                         </div>
-                      </div>
 
-                      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4 text-xs text-gray-500">
-                        <span className="font-semibold text-gray-800">
-                          {airline}
-                        </span>
+                        {segments.length > 1 && (
+                          <div className="mt-4 space-y-3 rounded-lg bg-gray-50 p-4">
+                            {segments.map(
+                              (segment, segmentIndex) => (
+                                <div
+                                  key={
+                                    segment.id ||
+                                    `${index}-${segmentIndex}`
+                                  }
+                                  className="flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                  <div>
+                                    <p className="font-semibold text-gray-800">
+                                      {getSegmentCarrier(segment)}
+                                      {getFlightNumber(segment)
+                                        ? ` · ${getFlightNumber(segment)}`
+                                        : ""}
+                                    </p>
 
-                        {flightNumber && <span>{flightNumber}</span>}
+                                    <p className="mt-1 text-gray-500">
+                                      {getAirportCode(
+                                        getSegmentOrigin(segment)
+                                      )}
+                                      {" → "}
+                                      {getAirportCode(
+                                        getSegmentDestination(segment)
+                                      )}
+                                    </p>
+                                  </div>
 
-                        {firstSegment?.aircraft?.name && (
-                          <span>{firstSegment.aircraft.name}</span>
+                                  <p className="text-gray-500">
+                                    {formatTime(
+                                      getSegmentDeparture(segment)
+                                    )}
+                                    {" – "}
+                                    {formatTime(
+                                      getSegmentArrival(segment)
+                                    )}
+                                  </p>
+                                </div>
+                              )
+                            )}
+                          </div>
                         )}
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                ) : (
+                  <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+                    Flight segment details are not available in this itinerary.
+                  </div>
+                )}
+
+                <div className="mt-5 rounded-lg bg-orange-50 p-3 text-xs leading-5 text-gray-600">
+                  Flight timings are displayed in their respective local airport times.
+                </div>
               </div>
             </section>
 
@@ -696,7 +964,10 @@ const handleProceedToPay = async () => {
 
               <div className="divide-y divide-gray-100">
                 {booking.travelers.map((traveler, index) => (
-                  <div key={traveler.id || index} className="p-5">
+                  <div
+                    key={traveler.id || index}
+                    className="p-5"
+                  >
                     <div className="mb-4 flex items-center justify-between">
                       <h3 className="font-semibold text-gray-900">
                         Passenger {index + 1}
@@ -709,7 +980,9 @@ const handleProceedToPay = async () => {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <p className="text-xs text-gray-500">Full name</p>
+                        <p className="text-xs text-gray-500">
+                          Full name
+                        </p>
 
                         <p className="mt-1 text-sm font-medium text-gray-900">
                           {[
@@ -724,7 +997,9 @@ const handleProceedToPay = async () => {
                       </div>
 
                       <div>
-                        <p className="text-xs text-gray-500">Date of birth</p>
+                        <p className="text-xs text-gray-500">
+                          Date of birth
+                        </p>
 
                         <p className="mt-1 text-sm font-medium text-gray-900">
                           {formatDate(traveler.dob)}
@@ -732,7 +1007,9 @@ const handleProceedToPay = async () => {
                       </div>
 
                       <div>
-                        <p className="text-xs text-gray-500">Gender</p>
+                        <p className="text-xs text-gray-500">
+                          Gender
+                        </p>
 
                         <p className="mt-1 text-sm font-medium capitalize text-gray-900">
                           {traveler.gender}
@@ -741,7 +1018,9 @@ const handleProceedToPay = async () => {
 
                       {traveler.email && (
                         <div>
-                          <p className="text-xs text-gray-500">Email</p>
+                          <p className="text-xs text-gray-500">
+                            Email
+                          </p>
 
                           <p className="mt-1 break-all text-sm font-medium text-gray-900">
                             {traveler.email}
@@ -765,7 +1044,9 @@ const handleProceedToPay = async () => {
                   <Mail className="h-5 w-5 text-gray-400" />
 
                   <div className="min-w-0">
-                    <p className="text-xs text-gray-500">Email address</p>
+                    <p className="text-xs text-gray-500">
+                      Email address
+                    </p>
 
                     <p className="break-all text-sm font-medium text-gray-900">
                       {contactEmail || "Not provided"}
@@ -777,7 +1058,9 @@ const handleProceedToPay = async () => {
                   <Phone className="h-5 w-5 text-gray-400" />
 
                   <div className="min-w-0">
-                    <p className="text-xs text-gray-500">Phone number</p>
+                    <p className="text-xs text-gray-500">
+                      Phone number
+                    </p>
 
                     <p className="break-all text-sm font-medium text-gray-900">
                       {contactPhone || "Not provided"}
@@ -845,41 +1128,59 @@ const handleProceedToPay = async () => {
                   </div>
 
                   <p className="font-semibold text-gray-900">
-                    {formatPrice(
-                      offer.total_amount,
-                      offer.total_currency || booking.currency
-                    )}
+                    {formatPrice(fare, currency)}
                   </p>
                 </div>
+
+                {booking.addOns?.protection && (
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-gray-600">
+                      Trip protection
+                    </span>
+
+                    <span className="font-medium text-gray-900">
+                      Included in total
+                    </span>
+                  </div>
+                )}
+
+                {booking.addOns?.assistance && (
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-gray-600">
+                      Baggage assistance
+                    </span>
+
+                    <span className="font-medium text-gray-900">
+                      Included in total
+                    </span>
+                  </div>
+                )}
 
                 <div className="border-t border-dashed border-gray-200 pt-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">
-                      Original offer currency
+                      Fare currency
                     </span>
 
                     <span className="font-medium text-gray-900">
-                      {offer.total_currency || booking.currency}
+                      {currency || "Not provided"}
                     </span>
                   </div>
                 </div>
 
                 <div className="border-t border-gray-200 pt-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <span className="font-semibold text-gray-900">
-                      Offer amount
+                      Total booking amount
                     </span>
 
                     <span className="rounded-md bg-gray-100 px-3 py-1 text-sm font-bold text-gray-800">
-                      {formatPrice(
-                        offer.total_amount,
-                        offer.total_currency || booking.currency
-                      )}
+                      {formatPrice(total, currency)}
                     </span>
                   </div>
 
                   <p className="mt-2 text-xs leading-5 text-gray-500">
-                    The displayed amount is based on your selected Duffel flight offer.
+                    The displayed fare is based on the selected Ignav itinerary.
                   </p>
                 </div>
               </div>
@@ -889,7 +1190,7 @@ const handleProceedToPay = async () => {
                 onClick={handleProceedToPay}
                 disabled={processing}
                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-sm font-bold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
-                style={{ backgroundColor: "#E87536"}}
+                style={{ backgroundColor: "#E87536" }}
               >
                 {processing ? (
                   <>
@@ -910,11 +1211,6 @@ const handleProceedToPay = async () => {
                   <p>{error}</p>
                 </div>
               )}
-
-              {/* <div className="mt-5 flex items-center justify-center gap-2 text-xs text-gray-500">
-                <LockKeyhole className="h-4 w-4 text-green-600" />
-                Your booking details are saved securely in this session
-              </div> */}
             </section>
 
             {/* Security */}

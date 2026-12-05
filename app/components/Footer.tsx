@@ -64,8 +64,7 @@ export default function Footer() {
                         </Link>
 
                         <p className="max-w-[320px] text-sm leading-7 text-gray-300">
-                            Your trusted partner for flights, hotels, car rentals,
-                            and holiday packages across the world.
+                            Your trusted partner for flights across the world.
                         </p>
                     </div>
 

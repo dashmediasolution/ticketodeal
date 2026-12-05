@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
     );
 }
 
-console.log("Resend email sent:", data);
+ 
 
 return NextResponse.json(
     {

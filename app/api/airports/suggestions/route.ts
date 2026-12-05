@@ -1,62 +1,79 @@
 
-import { NextResponse } from "next/server";
+import {
+    NextRequest,
+    NextResponse,
+    connection,
+} from "next/server";
 
-export async function GET(request: Request) {
-    // Keep this outside try/catch so Next.js can handle
-    // its internal prerender interruption correctly.
-    const query = new URL(request.url).searchParams
-        .get("query")
-        ?.trim();
+export async function GET(request: NextRequest) {
+    await connection();
 
     try {
-        if (!query || query.length < 2) {
-            return NextResponse.json({ data: [] });
-        }
+        const apiKey = process.env.IGNAV_API_KEY;
 
-        const token = process.env.DUFFEL_ACCESS_TOKEN;
-
-        if (!token) {
+        if (!apiKey) {
             return NextResponse.json(
-                { error: "Duffel API token is missing" },
+                {
+                    success: false,
+                    error: "Ignav API key is missing",
+                },
                 { status: 500 }
             );
         }
 
-        const response = await fetch(
-            `https://api.duffel.com/places/suggestions?query=${encodeURIComponent(query)}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Duffel-Version": "v2",
-                    Accept: "application/json",
-                },
-                cache: "no-store",
-            }
-        );
+        const query = request.nextUrl.searchParams
+            .get("query")
+            ?.trim();
+
+        if (!query || query.length < 2) {
+            return NextResponse.json({
+                success: true,
+                airports: [],
+            });
+        }
+
+        const url = new URL("https://ignav.com/api/airports");
+
+        url.searchParams.set("q", query);
+        url.searchParams.set("limit", "10");
+
+        const response = await fetch(url.toString(), {
+            method: "GET",
+            headers: {
+                "X-Api-Key": apiKey,
+                Accept: "application/json",
+            },
+            cache: "no-store",
+            signal: AbortSignal.timeout(15000),
+        });
+
+        const data = await response.json().catch(() => null);
 
         if (!response.ok) {
-            const result = await response.json().catch(() => null);
-
             return NextResponse.json(
                 {
+                    success: false,
                     error:
-                        result?.errors?.[0]?.message ||
+                        data?.message ||
+                        data?.error ||
                         "Airport search failed",
                 },
                 { status: response.status }
             );
         }
 
-        const result = await response.json();
-
         return NextResponse.json({
-            data: result.data || [],
+            success: true,
+            airports: Array.isArray(data) ? data : [],
         });
     } catch (error) {
-        console.error("Airport suggestions error:", error);
+        console.error("Ignav airport error:", error);
 
         return NextResponse.json(
-            { error: "Unable to fetch airport suggestions" },
+            {
+                success: false,
+                error: "Airport search failed",
+            },
             { status: 500 }
         );
     }

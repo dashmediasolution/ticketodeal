@@ -34,7 +34,7 @@ const getUpcomingDates = (
     };
 
     const formatDisplayDate = (date: Date) => {
-        return date.toLocaleDateString("en-GB", {
+        return date.toLocaleDateString("en-US", {
             day: "2-digit",
             month: "short",
         });
@@ -50,51 +50,43 @@ const getUpcomingDates = (
 const flightDeals = [
     {
         id: 1,
-        from: "Delhi",
-        fromCode: "DEL",
-        to: "Bangkok",
-        toCode: "BKK",
-        price: "$12,499",
-        discount: "Up to 40% OFF",
-        ...getUpcomingDates(2, 6),
+        from: "New York",
+        fromCode: "JFK",
+        to: "London",
+        toCode: "LHR",
+        price: "$449",
+        ...getUpcomingDates(30, 37),
         image: "/images/flights/flight1.webp",
-        slug: "delhi-to-bangkok",
     },
     {
         id: 2,
-        from: "Mumbai",
-        fromCode: "BOM",
+        from: "Los Angeles",
+        fromCode: "LAX",
         to: "Dubai",
         toCode: "DXB",
-        price: "$14,999",
-        discount: "Up to 35% OFF",
-        ...getUpcomingDates(2, 6),
+        price: "$699",
+        ...getUpcomingDates(30, 37),
         image: "/images/flights/flight2.webp",
-        slug: "mumbai-to-dubai",
     },
     {
         id: 3,
-        from: "Bengaluru",
-        fromCode: "BLR",
-        to: "Singapore",
-        toCode: "SIN",
-        price: "$16,999",
-        discount: "Up to 30% OFF",
-        ...getUpcomingDates(2, 6),
+        from: "Chicago",
+        fromCode: "ORD",
+        to: "Paris",
+        toCode: "CDG",
+        price: "$529",
+        ...getUpcomingDates(30, 37),
         image: "/images/flights/flight3.webp",
-        slug: "bengaluru-to-singapore",
     },
     {
         id: 4,
-        from: "Delhi",
-        fromCode: "DEL",
-        to: "Paris",
-        toCode: "CDG",
-        price: "$49,999",
-        discount: "Up to 50% OFF",
-        ...getUpcomingDates(2, 6),
+        from: "San Francisco",
+        fromCode: "SFO",
+        to: "Tokyo",
+        toCode: "NRT",
+        price: "$799",
+        ...getUpcomingDates(30, 37),
         image: "/images/flights/flight4.webp",
-        slug: "delhi-to-paris",
     },
 ];
 
@@ -162,7 +154,6 @@ export default function PopularFlightDeals() {
     return (
         <section className="my-4 w-[95%] bg-white px-2 py-6 sm:my-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
             <div className="mx-auto max-w-[1400px]">
-                {/* Section Header */}
                 <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
                     <div>
                         <div className="mb-2 h-[2px] w-8 bg-[#E87536]" />
@@ -175,7 +166,7 @@ export default function PopularFlightDeals() {
                         </h2>
 
                         <p className="mt-1 text-sm text-[#526078] sm:text-base">
-                            Fly more for less with our best flight deals
+                            Explore international destinations at great prices
                         </p>
                     </div>
                 </div>
@@ -193,7 +184,6 @@ export default function PopularFlightDeals() {
                                         href={getFlightSearchUrl(deal)}
                                         className="group block h-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md"
                                     >
-                                        {/* Image */}
                                         <div className="relative h-[135px] overflow-hidden sm:h-[155px]">
                                             <Image
                                                 src={deal.image}
@@ -204,7 +194,6 @@ export default function PopularFlightDeals() {
                                             />
                                         </div>
 
-                                        {/* Card Details */}
                                         <div className="p-3 sm:p-4">
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-[#10234B] sm:text-sm">
@@ -247,7 +236,6 @@ export default function PopularFlightDeals() {
                         </div>
                     </div>
 
-                    {/* Carousel Controls */}
                     {flightDeals.length > 1 && (
                         <div className="mt-5 flex items-center justify-center gap-3">
                             <button
@@ -300,7 +288,6 @@ export default function PopularFlightDeals() {
                             key={deal.id}
                             className="group min-w-0 overflow-hidden rounded-[20px] border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                         >
-                            {/* Image */}
                             <div className="relative h-[155px] overflow-hidden lg:h-[145px] xl:h-[165px]">
                                 <Image
                                     src={deal.image}
@@ -311,7 +298,6 @@ export default function PopularFlightDeals() {
                                 />
                             </div>
 
-                            {/* Card Details */}
                             <div className="p-3 sm:p-4">
                                 <div className="flex items-center justify-between gap-2">
                                     <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[#10234B] sm:text-sm">

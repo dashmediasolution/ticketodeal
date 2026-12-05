@@ -38,6 +38,71 @@ type Airport = {
     city_name?: string;
 };
 
+type IgnavAirport = {
+    id?: string | number;
+    code?: string;
+    iata_code?: string;
+    iataCode?: string;
+    name?: string;
+    airport_name?: string;
+    airportName?: string;
+    city?: string;
+    city_name?: string;
+    cityName?: string;
+    country?: string;
+    country_code?: string;
+    countryCode?: string;
+    iata_country_code?: string;
+    type?: string;
+};
+
+function normalizeAirport(item: IgnavAirport): Airport | null {
+    const code = (
+        item.code ||
+        item.iata_code ||
+        item.iataCode ||
+        ""
+    ).toUpperCase();
+
+    if (!code) return null;
+
+    const cityName =
+        item.city_name ||
+        item.cityName ||
+        item.city ||
+        undefined;
+
+    const name =
+        item.name ||
+        item.airport_name ||
+        item.airportName ||
+        cityName ||
+        code;
+
+    const type =
+        item.type?.toLowerCase() === "city" || !(
+            item.name ||
+            item.airport_name ||
+            item.airportName
+        )
+            ? "city"
+            : "airport";
+
+    return {
+        id: String(item.id ?? `${code}-${name}`),
+        name,
+        type,
+        iata_code: code,
+        iata_country_code:
+            item.iata_country_code ||
+            item.country_code ||
+            item.countryCode ||
+            item.country ||
+            "",
+        city_name: cityName,
+    };
+}
+
 type Segment = {
     from: string;
     to: string;
@@ -117,20 +182,39 @@ function AirportAutocomplete({
                 const response = await fetch(
                     `/api/airports/suggestions?query=${encodeURIComponent(query)}`,
                     {
+                        method: "GET",
+                        headers: {
+                            Accept: "application/json",
+                        },
                         signal: controller.signal,
+                        cache: "no-store",
                     }
                 );
 
                 const result = await response.json();
 
-                if (!response.ok) {
+                if (!response.ok || result.success === false) {
                     throw new Error(
                         result.error || "Unable to search airports"
                     );
                 }
 
                 if (!controller.signal.aborted) {
-                    setSuggestions(result.data || []);
+                    const airports = Array.isArray(result.airports)
+                        ? result.airports
+                        : [];
+
+                    setSuggestions(
+                        airports
+                            .map((airport: IgnavAirport) =>
+                                normalizeAirport(airport)
+                            )
+                            .filter(
+                                (airport: Airport | null): airport is Airport =>
+                                    airport !== null
+                            )
+                    );
+
                     setOpen(true);
                 }
             } catch (error) {
@@ -594,34 +678,10 @@ export default function FlightSearchBar({
 
     return (
         <div className="w-full rounded-2xl border border-[#eaded7] bg-white p-4 shadow-[0_3px_15px_rgba(0,0,0,0.06)] sm:p-5">
-            {/* <div className="flex items-center gap-5 overflow-x-auto border-b border-gray-200 pb-3 sm:gap-7">
-                {tabs.map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = activeTab === tab.name;
+       
 
-                    return (
-                        <button
-                            key={tab.name}
-                            type="button"
-                            onClick={() => setActiveTab(tab.name)}
-                            className={`relative flex shrink-0 flex-col items-center gap-1 px-1 pb-1 text-xs font-medium transition-colors ${isActive
-                                ? "text-[#e77b3b]"
-                                : "text-slate-600 hover:text-[#e77b3b]"
-                                }`}
-                        >
-                            <Icon size={19} strokeWidth={1.7} />
-                            {tab.name}
-
-                            {isActive && (
-                                <span className="absolute -bottom-3 left-0 h-[2px] w-full bg-[#e77b3b]" />
-                            )}
-                        </button>
-                    );
-                })}
-            </div> */}
-
-            <div className=" flex flex-wrap items-center gap-x-5 gap-y-3">
-                <div className="flex flex-wrap items-center gap-4">
+            <div className=" flex flex-wrap md:items-center gap-x-5 gap-y-3">
+                <div className="flex flex-wrap  sm:gap-10  items-center gap-x-14 gap-y-2">
                     {tripOptions.map((option) => (
                         <button
                             key={option.value}
@@ -651,12 +711,10 @@ export default function FlightSearchBar({
                             </span>
                         </button>
                     ))}
-                </div>
-
-                <Popover>
+                      <Popover>
                     <PopoverTrigger
                         type="button"
-                        className="flex items-center gap-2 text-xs text-slate-600 transition-colors hover:text-[#e77b3b]"
+                        className="flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-[#e77b3b]"
                     >
                         <Users size={14} />
                         {totalTravelers} Traveler
@@ -816,6 +874,9 @@ export default function FlightSearchBar({
                         </div>
                     </PopoverContent>
                 </Popover>
+                </div>
+
+              
             </div>
 
             <div className="mt-4 space-y-3">

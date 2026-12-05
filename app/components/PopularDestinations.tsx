@@ -10,8 +10,8 @@ const destinations = [
         id: 1,
         name: "Santorini",
         type: "Flights",
-        route: "Delhi → Santorini",
-        from: "DEL",
+        route: "New York → Santorini",
+        from: "JFK",
         to: "JTR",
         image: "/images/destinations/santorini.webp",
     },
@@ -19,8 +19,8 @@ const destinations = [
         id: 2,
         name: "Bali",
         type: "Flights",
-        route: "Mumbai → Bali",
-        from: "BOM",
+        route: "Los Angeles → Bali",
+        from: "LAX",
         to: "DPS",
         image: "/images/destinations/bali.webp",
     },
@@ -28,8 +28,8 @@ const destinations = [
         id: 3,
         name: "Dubai",
         type: "Flights",
-        route: "Delhi → Dubai",
-        from: "DEL",
+        route: "Chicago → Dubai",
+        from: "ORD",
         to: "DXB",
         image: "/images/destinations/dubai.webp",
     },
@@ -37,8 +37,8 @@ const destinations = [
         id: 4,
         name: "Maldives",
         type: "Flights",
-        route: "Mumbai → Maldives",
-        from: "BOM",
+        route: "San Francisco → Maldives",
+        from: "SFO",
         to: "MLE",
         image: "/images/destinations/maldives.webp",
     },
@@ -46,8 +46,8 @@ const destinations = [
         id: 5,
         name: "Switzerland",
         type: "Flights",
-        route: "Delhi → Zurich",
-        from: "DEL",
+        route: "Miami → Zurich",
+        from: "MIA",
         to: "ZRH",
         image: "/images/destinations/switzerland.webp",
     },
@@ -57,7 +57,6 @@ export default function PopularDestinations() {
     const router = useRouter();
 
     const handleDestinationClick = (from: string, to: string) => {
-        // Calculate departure date only when the user clicks.
         const departureDate = new Date();
         departureDate.setDate(departureDate.getDate() + 7);
 
@@ -84,13 +83,12 @@ export default function PopularDestinations() {
             travelClass: "Economy",
         });
 
-        router.push(`/search-results?${params.toString()}`);
+        router.push(`/ignav-results?${params.toString()}`);
     };
 
     return (
         <section className="w-[95%] overflow-hidden bg-white px-4 py-9 sm:px-6 lg:px-8 lg:py-12">
             <div className="mx-auto max-w-[1400px]">
-
                 {/* Section Header */}
                 <div className="mb-5 flex items-center justify-between gap-3">
                     <div>
@@ -104,7 +102,7 @@ export default function PopularDestinations() {
                         </h2>
 
                         <p className="mt-1 text-[11px] text-[#526078] sm:text-xs md:text-[14px]">
-                            Explore top destinations around the world
+                            Explore popular international destinations from the USA
                         </p>
                     </div>
                 </div>
@@ -138,10 +136,7 @@ export default function PopularDestinations() {
                             {/* Destination Details */}
                             <div className="absolute inset-x-0 bottom-0 p-3">
                                 <div className="flex items-center gap-1 text-white">
-                                    <MapPin
-                                        size={14}
-                                        className="shrink-0"
-                                    />
+                                    <MapPin size={14} className="shrink-0" />
 
                                     <h3 className="truncate text-[11px] font-semibold sm:text-xs md:text-base">
                                         {destination.name} {destination.type}
