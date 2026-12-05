@@ -626,7 +626,7 @@ function JourneyCard({
 
 export default function ReviewBookingPage() {
     const router = useRouter();
-    const today = new Date().toISOString().split("T")[0];
+    const [today, setToday] = useState("");
     const [contactPhone, setContactPhone] = useState("");
     const [offer, setOffer] = useState<IgnavItinerary | null>(null);
     const [searchData, setSearchData] = useState<SearchData | null>(null);
@@ -689,7 +689,9 @@ export default function ReviewBookingPage() {
             setLoading(false);
         }
     }, []);
-
+useEffect(() => {
+    setToday(new Date().toISOString().split("T")[0]);
+}, []);
     const currency = offer ? getItineraryCurrency(offer) : "";
     const fare = offer ? getItineraryPrice(offer) : 0;
 
